@@ -14,59 +14,75 @@ body {
 }
 .page {
   min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-}
-.masthead {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 30px 40px;
-  font-size: 0.8rem;
-  color: var(--purple);
-}
-.masthead span:last-child {
-  color: #73775f;
+  display: grid;
+  place-items: center;
+  padding: 20px;
 }
 .welcome {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 32px 24px 60px;
+  width: 100%;
+  max-width: 420px;
   text-align: center;
+}
+.brand-panel {
+  position: relative;
+  overflow: hidden;
+  background: var(--olive);
+  border-radius: 190px 190px 28px 28px;
+  padding: 54px 24px 18px;
+  margin-bottom: 34px;
+  color: #d5d8bc;
+}
+.brand-panel::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid #b8bd9270;
+  border-radius: inherit;
+  pointer-events: none;
 }
 .wordmark {
   font-family: 'Cormorant Garamond', serif;
   font-weight: 400;
-  font-size: clamp(4rem, 8vw, 5.8rem);
-  letter-spacing: -0.045em;
-  line-height: 0.82;
-  color: var(--olive);
-  margin: 14px 0 56px;
+  font-size: clamp(4.6rem, 20vw, 6rem);
+  letter-spacing: -0.055em;
+  line-height: 0.76;
+  color: #f8f6ee;
+  width: fit-content;
+  margin: 0 auto;
 }
 .wordmark span {
   display: block;
 }
 .wordmark span:last-child {
-  margin-left: 0.65em;
-  color: #858956;
+  margin-left: 0.5em;
+}
+.brand-title {
+  font-size: 0.9rem;
+  margin: 22px 0 10px;
+  color: #f8f6ee;
+}
+.game-pieces {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
 }
 .sign-in {
   width: 100%;
   max-width: 370px;
+  margin: 0 auto;
 }
 h1 {
   font-family: 'Cormorant Garamond', serif;
   font-weight: 500;
-  font-size: clamp(2.8rem, 6vw, 3.6rem);
+  font-size: 2.5rem;
   line-height: 1.1;
   letter-spacing: -0.025em;
-  margin: 0 0 18px;
+  margin: 0 0 10px;
 }
 .description {
-  margin: 0 0 30px;
+  margin: 0 0 24px;
   font-size: 0.95rem;
   line-height: 1.8;
   color: #666b54;
@@ -80,8 +96,8 @@ h1 {
   gap: 14px;
   background: #fffefa;
   color: #33382b;
-  border: 1px solid #b7bba4;
-  border-radius: 6px;
+  border: 1px solid var(--purple);
+  border-radius: 14px;
   font: inherit;
   font-size: 0.95rem;
   cursor: pointer;
@@ -118,22 +134,9 @@ h1 {
   line-height: 1.6;
   margin: 20px 0 0;
 }
-footer {
-  text-align: center;
-  font-size: 0.75rem;
-  color: #74775f;
-  padding: 24px;
-}
-@media (max-width: 500px) {
-  .masthead {
-    padding: 24px;
-    justify-content: center;
-  }
-  .masthead span:last-child {
-    display: none;
-  }
-  .welcome {
-    padding-bottom: 44px;
+@media (min-width: 700px) {
+  .page {
+    padding: 40px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

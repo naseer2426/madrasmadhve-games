@@ -24,6 +24,25 @@ function GoogleMark() {
     </svg>
   );
 }
+function GamePieces() {
+  return (
+    <svg className="game-pieces" aria-hidden="true" viewBox="0 0 240 96">
+      <path d="M26 67C65 95 170 9 216 39" fill="none" stroke="currentColor" strokeDasharray="3 7" />
+      <g transform="translate(25 17) rotate(-12 30 30)">
+        <rect width="60" height="60" rx="13" fill="#f8f6ee" />
+        {[ [17, 17], [43, 17], [30, 30], [17, 43], [43, 43] ].map(([cx, cy]) => (
+          <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="4" fill="#596438" />
+        ))}
+      </g>
+      <circle cx="124" cy="58" r="27" fill="#858956" />
+      <circle cx="124" cy="58" r="19" fill="none" stroke="#f8f6ee" strokeOpacity=".65" />
+      <g transform="translate(174 13) rotate(13 22 28)">
+        <rect width="44" height="56" rx="11" fill="#69387c" stroke="#cbb6d3" />
+        <path d="M22 14l10 14-10 14-10-14z" fill="#f8f6ee" />
+      </g>
+    </svg>
+  );
+}
 export function App() {
   const { data: session, isPending } = auth.useSession();
   const [enabled, setEnabled] = useState<boolean | null>(null);
@@ -77,21 +96,19 @@ export function App() {
   }
   return (
     <div className="page">
-      <header className="masthead">
-        <span>Vidhur &amp; Rakshitha</span>
-        <span>Madras Madhve Games</span>
-      </header>
       <main className="welcome">
-        <div className="wordmark" aria-label="Madras Madhve">
-          <span>madras</span>
-          <span>madhve</span>
+        <div className="brand-panel" role="img" aria-label="Madras Madhve Games">
+          <div className="wordmark">
+            <span>madras</span>
+            <span>madhve</span>
+          </div>
+          <p className="brand-title">Games</p>
+          <GamePieces />
         </div>
         <section className="sign-in" aria-labelledby="welcome-title">
           {session ? (
             <>
-              <h1 id="welcome-title">
-                Signed in
-              </h1>
+              <h1 id="welcome-title">Signed in</h1>
               <p className="description">
                 Your game master will let you know when it's time to play.
               </p>
@@ -132,7 +149,6 @@ export function App() {
           )}
         </section>
       </main>
-      <footer>20 January 2027</footer>
     </div>
   );
 }
