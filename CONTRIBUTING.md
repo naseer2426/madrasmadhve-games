@@ -24,7 +24,8 @@ Cloudflare access is not required for local development or pull requests.
 - [ ] Branch from `test` and open pull requests into `test`. Promote reviewed changes to `main` for production.
 - [ ] Run `npm run check`, `npm run build`, and tests relevant to the change.
 - [ ] Verify the changed behavior in the browser. Code and unit tests alone are insufficient, except for tiny changes or documentation edits.
-- [ ] Include reviewable testing evidence in the PR. Describe the scenarios, results, and limitations. Attach screenshots or recordings when they help demonstrate behavior.
+- [ ] Include reviewable testing evidence in the PR. Describe the scenarios, results, and limitations.
+- [ ] For UI changes, attach screenshots of the affected screens to the PR. Include phone views and laptop views where supported. Add recordings when they help demonstrate interactions.
 
 ## Debug deployed application checklist
 

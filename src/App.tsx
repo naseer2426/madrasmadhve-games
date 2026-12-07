@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createAuthClient } from 'better-auth/react';
+import { GameArtwork } from './GameArtwork';
 
 const auth = createAuthClient();
 function GoogleMark() {
@@ -21,25 +22,6 @@ function GoogleMark() {
         fill="#EA4335"
         d="M12 5.96c1.47 0 2.79.5 3.82 1.49l2.87-2.87A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.94 5.49l3.35 2.59C7.2 7.72 9.4 5.96 12 5.96Z"
       />
-    </svg>
-  );
-}
-function GamePieces() {
-  return (
-    <svg className="game-pieces" aria-hidden="true" viewBox="0 0 240 96">
-      <path d="M26 67C65 95 170 9 216 39" fill="none" stroke="currentColor" strokeDasharray="3 7" />
-      <g transform="translate(25 17) rotate(-12 30 30)">
-        <rect width="60" height="60" rx="13" fill="#f8f6ee" />
-        {[ [17, 17], [43, 17], [30, 30], [17, 43], [43, 43] ].map(([cx, cy]) => (
-          <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="4" fill="#596438" />
-        ))}
-      </g>
-      <circle cx="124" cy="58" r="27" fill="#858956" />
-      <circle cx="124" cy="58" r="19" fill="none" stroke="#f8f6ee" strokeOpacity=".65" />
-      <g transform="translate(174 13) rotate(13 22 28)">
-        <rect width="44" height="56" rx="11" fill="#69387c" stroke="#cbb6d3" />
-        <path d="M22 14l10 14-10 14-10-14z" fill="#f8f6ee" />
-      </g>
     </svg>
   );
 }
@@ -97,56 +79,55 @@ export function App() {
   return (
     <div className="page">
       <main className="welcome">
-        <div className="brand-panel" role="img" aria-label="Madras Madhve Games">
-          <div className="wordmark">
+        <div className="introduction">
+          <h1 className="wordmark" aria-label="Madras Madhve Games">
             <span>madras</span>
             <span>madhve</span>
-          </div>
-          <p className="brand-title">Games</p>
-          <GamePieces />
+          </h1>
+          <p className="brand-title" aria-hidden="true">Games</p>
+        </div>
+        <div className="artwork-panel">
+          <GameArtwork />
         </div>
         <section className="sign-in" aria-labelledby="welcome-title">
-          {session ? (
-            <>
-              <h1 id="welcome-title">Signed in</h1>
-              <p className="description">
-                Your game master will let you know when it's time to play.
+          <div className="sign-in-content">
+            {session ? (
+              <>
+                <h2 id="welcome-title">Signed in</h2>
+                <p className="description">
+                  Your game master will let you know when it's time to play.
+                </p>
+                <p className="identity">Signed in as {session.user.email}</p>
+                <button
+                  className="google-button"
+                  onClick={signOut}
+                  disabled={busy}
+                >
+                  {busy ? 'Signing out…' : 'Sign out'}
+                </button>
+              </>
+            ) : (
+              <>
+                <h2 id="welcome-title">Join the games</h2>
+                <button
+                  className="google-button"
+                  onClick={signIn}
+                  disabled={!enabled || busy || isPending}
+                >
+                  <GoogleMark />
+                  <span>{busy ? 'Opening Google…' : 'Continue with Google'}</span>
+                </button>
+                {enabled === false && (
+                  <p className="account-note">Sign-in opens soon. Please check back.</p>
+                )}
+              </>
+            )}
+            {error && (
+              <p className="error" role="alert">
+                {error}
               </p>
-              <p className="identity">Signed in as {session.user.email}</p>
-              <button
-                className="google-button"
-                onClick={signOut}
-                disabled={busy}
-              >
-                {busy ? 'Signing out…' : 'Sign out'}
-              </button>
-            </>
-          ) : (
-            <>
-              <h1 id="welcome-title">Sign in</h1>
-              <p className="description">
-                Use your Google account to join the games.
-              </p>
-              <button
-                className="google-button"
-                onClick={signIn}
-                disabled={!enabled || busy || isPending}
-              >
-                <GoogleMark />
-                <span>{busy ? 'Opening Google…' : 'Continue with Google'}</span>
-              </button>
-              <p className="account-note">
-                {enabled === false
-                  ? 'Sign-in opens soon. Please check back.'
-                  : 'Your first sign-in creates your player account.'}
-              </p>
-            </>
-          )}
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
+            )}
+          </div>
         </section>
       </main>
     </div>
