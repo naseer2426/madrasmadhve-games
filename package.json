@@ -7,7 +7,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "npm run build && wrangler dev --env test",
+    "dev": "npm run build && wrangler dev --env test --infer-origin-from-routes=false",
     "build": "vite build",
     "check": "tsc --noEmit && node scripts/check-config.mjs",
     "deploy:test": "node scripts/deploy.mjs test",
@@ -16,12 +16,26 @@
     "db:migrate:test": "wrangler d1 migrations apply DB --remote --env test",
     "db:migrate:prod": "wrangler d1 migrations apply DB --remote --env prod",
     "logs:test": "wrangler tail --env test --format json",
-    "logs:prod": "wrangler tail --env prod --format json"
+    "logs:prod": "wrangler tail --env prod --format json",
+    "test": "npm run build && wrangler deploy --dry-run --env test --outdir .wrangler/test && node --test tests/auth.test.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261203.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "miniflare": "5.20261203.0-beta",
     "typescript": "7.0.2",
     "vite": "8.4.1",
     "wrangler": "4.171.1"
+  },
+  "dependencies": {
+    "@better-auth/drizzle-adapter": "1.7.30",
+    "@fontsource/cormorant-garamond": "5.3.1",
+    "@fontsource/dm-sans": "5.3.1",
+    "better-auth": "1.7.30",
+    "drizzle-orm": "0.45.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }
