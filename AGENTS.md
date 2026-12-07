@@ -1,6 +1,8 @@
 # Project decisions
 
 - Paid Cloudflare services require user approval.
+- Design participant flows for phones. Admins may also use laptops.
+- Use [frontend-design](.agents/skills/frontend-design/SKILL.md) for UI work.
 - Apply [unslop](.agents/skills/unslop/SKILL.md) to documentation and replies.
 
 Keep this file limited to lasting, non-obvious decisions. Track unfinished work

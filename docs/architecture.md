@@ -10,11 +10,14 @@ flowchart LR
     Domain -->|/api/*| API[Worker API]
     API -->|DB binding| D1[(D1 database)]
     API --> Logs[Workers Logs]
+    API <-->|Google OAuth| Google[Google identity]
 ```
 
 - Static Assets delivers the built SPA through Cloudflare's network. Frontend
   navigation falls back to `index.html`.
-- The Worker handles `/api/*`, including browser navigation to API routes.
+- The React SPA calls the Worker at `/api/*` on the same origin.
+- Better Auth handles Google sign-in in the Worker. D1 stores users, accounts,
+  and sessions. Session cookies identify signed-in requests.
 - D1 stores persistent data. The Worker accesses it through its `DB` binding.
 - Workers Logs stores Worker request logs and application errors.
 

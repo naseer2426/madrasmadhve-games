@@ -1,7 +1,143 @@
-:root { font-family: 'Trebuchet MS', sans-serif; color: #173466; background: #edf3ff; font-synthesis: none; }
-* { box-sizing: border-box; }
-body { margin: 0; min-height: 100svh; display: grid; align-items: center; }
-main { padding: clamp(28px, 8vw, 112px); max-width: 1000px; }
-.brand { font-size: 1.15rem; font-weight: 700; margin: 0 0 4rem; }
-h1 { font-size: clamp(3.5rem, 10vw, 7rem); line-height: 1.05; letter-spacing: -.055em; margin: 0 0 2rem; font-weight: 700; }
-.message { font-size: 1.1rem; line-height: 1.6; max-width: 36ch; }
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #4d5634;
+  background: #f8f6ee;
+  font-synthesis: none;
+  --olive: #596438;
+  --purple: #69387c;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+.page {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 30px 40px;
+  font-size: 0.8rem;
+  color: var(--purple);
+}
+.masthead span:last-child {
+  color: #73775f;
+}
+.welcome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px 60px;
+  text-align: center;
+}
+.wordmark {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 400;
+  font-size: clamp(4rem, 8vw, 5.8rem);
+  letter-spacing: -0.045em;
+  line-height: 0.82;
+  color: var(--olive);
+  margin: 14px 0 56px;
+}
+.wordmark span {
+  display: block;
+}
+.wordmark span:last-child {
+  margin-left: 0.65em;
+  color: #858956;
+}
+.sign-in {
+  width: 100%;
+  max-width: 370px;
+}
+h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+  font-size: clamp(2.8rem, 6vw, 3.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  margin: 0 0 18px;
+}
+.description {
+  margin: 0 0 30px;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: #666b54;
+}
+.google-button {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #fffefa;
+  color: #33382b;
+  border: 1px solid #b7bba4;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.google-button:hover:not(:disabled) {
+  background: #efefdf;
+  border-color: var(--olive);
+}
+.google-button:focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 4px;
+}
+.google-button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+.account-note,
+.identity {
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: #74775f;
+  margin: 15px 0 0;
+}
+.identity {
+  margin: 0 0 20px;
+  overflow-wrap: anywhere;
+}
+.error {
+  color: #903e45;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  margin: 20px 0 0;
+}
+footer {
+  text-align: center;
+  font-size: 0.75rem;
+  color: #74775f;
+  padding: 24px;
+}
+@media (max-width: 500px) {
+  .masthead {
+    padding: 24px;
+    justify-content: center;
+  }
+  .masthead span:last-child {
+    display: none;
+  }
+  .welcome {
+    padding-bottom: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

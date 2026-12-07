@@ -1,7 +1,7 @@
 # Madras Madhve Games
 
 A web app for game masters running custom games for 40 to 50 participants.
-The app uses a Vite SPA, Cloudflare Workers, and D1.
+The app uses React, Cloudflare Workers, and D1.
 
 ## Development
 
@@ -15,9 +15,13 @@ npm run dev
 
 Restart `npm run dev` after frontend edits. Development uses local D1 data.
 
+For Google sign-in, copy `.dev.vars.example` to `.dev.vars`. Ask Naseer to help
+with Google client credentials. Generate a separate random `BETTER_AUTH_SECRET`
+of at least 32 characters. Keep `.dev.vars` private.
+
 ```sh
 npm run check
-npm run build
+npm test
 ```
 
 ## Environments
