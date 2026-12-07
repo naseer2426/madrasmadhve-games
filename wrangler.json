@@ -4,7 +4,9 @@
   "main": "worker/index.ts",
   "account_id": "a332706949f34ae1f4dac65c01e9a480",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "upload_source_maps": true,
   "workers_dev": false,
   "preview_urls": false,
@@ -12,31 +14,58 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": [
+      "/api/*"
+    ]
   },
-  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
   "env": {
     "test": {
       "name": "madrasmadhve-games-test",
-      "routes": [{ "pattern": "test.madrasmadhve-games.com", "custom_domain": true }],
-      "vars": { "ENVIRONMENT": "test", "APP_URL": "https://test.madrasmadhve-games.com" },
-      "d1_databases": [{
-        "binding": "DB",
-        "database_name": "madrasmadhve-games-test",
-        "database_id": "0fe03aaf-2deb-4aef-9fd9-e5b9090de98c",
-        "migrations_dir": "migrations"
-      }]
+      "routes": [
+        {
+          "pattern": "test.madrasmadhve-games.com",
+          "custom_domain": true
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "test",
+        "APP_URL": "https://test.madrasmadhve-games.com",
+        "GOOGLE_CLIENT_ID": "86650539400-g59b16kf54ddtbum2o30ln3m4s24f6df.apps.googleusercontent.com"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "madrasmadhve-games-test",
+          "database_id": "0fe03aaf-2deb-4aef-9fd9-e5b9090de98c",
+          "migrations_dir": "migrations"
+        }
+      ]
     },
     "prod": {
       "name": "madrasmadhve-games-prod",
-      "routes": [{ "pattern": "madrasmadhve-games.com", "custom_domain": true }],
-      "vars": { "ENVIRONMENT": "prod", "APP_URL": "https://madrasmadhve-games.com" },
-      "d1_databases": [{
-        "binding": "DB",
-        "database_name": "madrasmadhve-games-prod",
-        "database_id": "503ca8f4-c205-49cd-9743-db38263417b5",
-        "migrations_dir": "migrations"
-      }]
+      "routes": [
+        {
+          "pattern": "madrasmadhve-games.com",
+          "custom_domain": true
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "prod",
+        "APP_URL": "https://madrasmadhve-games.com",
+        "GOOGLE_CLIENT_ID": "86650539400-g59b16kf54ddtbum2o30ln3m4s24f6df.apps.googleusercontent.com"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "madrasmadhve-games-prod",
+          "database_id": "503ca8f4-c205-49cd-9743-db38263417b5",
+          "migrations_dir": "migrations"
+        }
+      ]
     }
   }
 }

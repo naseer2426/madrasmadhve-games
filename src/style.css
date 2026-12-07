@@ -1,7 +1,206 @@
-:root { font-family: 'Trebuchet MS', sans-serif; color: #173466; background: #edf3ff; font-synthesis: none; }
-* { box-sizing: border-box; }
-body { margin: 0; min-height: 100svh; display: grid; align-items: center; }
-main { padding: clamp(28px, 8vw, 112px); max-width: 1000px; }
-.brand { font-size: 1.15rem; font-weight: 700; margin: 0 0 4rem; }
-h1 { font-size: clamp(3.5rem, 10vw, 7rem); line-height: 1.05; letter-spacing: -.055em; margin: 0 0 2rem; font-weight: 700; }
-.message { font-size: 1.1rem; line-height: 1.6; max-width: 36ch; }
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #f8f6ee;
+  background: #596438;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  --olive: #596438;
+  --purple: #69387c;
+  --paper: #fffefa;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+.page {
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  padding: 48px;
+  position: relative;
+}
+.page::before {
+  content: '';
+  position: absolute;
+  inset: 20px;
+  border: 1px solid #d5d8bc40;
+  border-radius: 20px;
+  pointer-events: none;
+}
+.welcome {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  grid-template-rows: auto 1fr;
+  column-gap: 32px;
+  align-items: center;
+}
+.introduction {
+  align-self: end;
+  text-align: center;
+}
+.wordmark {
+  width: fit-content;
+  margin: 0 auto;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 400;
+  font-size: clamp(5rem, 8vw, 7.5rem);
+  letter-spacing: -0.055em;
+  line-height: 0.8;
+}
+.wordmark span {
+  display: block;
+}
+.wordmark span:last-child {
+  margin-left: 0.4em;
+}
+.brand-title {
+  margin: 28px 0 0;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.artwork-panel {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  min-width: 0;
+}
+.game-artwork {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sign-in {
+  padding: 48px 0 16px;
+  align-self: start;
+  text-align: center;
+}
+.sign-in-content {
+  max-width: 340px;
+  margin: 0 auto;
+}
+h2 {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.4;
+  margin: 0 0 18px;
+  color: #e5e7d2;
+}
+.description {
+  margin: 0 0 20px;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: #e5e7d2;
+}
+.google-button {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--paper);
+  color: var(--purple);
+  border: 1px solid var(--paper);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.google-button svg {
+  flex-shrink: 0;
+}
+.google-button:hover:not(:disabled) {
+  background: #e5e7d2;
+  border-color: #e5e7d2;
+}
+.google-button:focus-visible {
+  outline: 3px solid #cbb6d3;
+  outline-offset: 5px;
+}
+.google-button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+.account-note,
+.identity {
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: #e5e7d2;
+  margin: 14px 0 0;
+}
+.identity {
+  margin: 0 0 24px;
+  overflow-wrap: anywhere;
+}
+.error {
+  color: #fffefa;
+  background: #69387c;
+  border: 1px solid #cbb6d3;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  margin: 20px 0 0;
+}
+@media (max-width: 799px) {
+  .page {
+    padding: 48px 28px 40px;
+  }
+  .page::before {
+    inset: 12px;
+    border-radius: 12px;
+  }
+  .welcome {
+    max-width: 440px;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .wordmark {
+    font-size: clamp(4.25rem, 17vw, 5.5rem);
+  }
+  .brand-title {
+    margin-top: 18px;
+    font-size: 1.375rem;
+  }
+  .artwork-panel {
+    grid-column: 1;
+    grid-row: auto;
+    display: grid;
+    place-items: center;
+    margin: 6px -12px 0;
+  }
+  .game-artwork {
+    max-width: 360px;
+  }
+  .sign-in {
+    padding: 0 0 8px;
+  }
+  h2 {
+    margin-bottom: 14px;
+  }
+}
+@media (max-width: 359px) {
+  .page {
+    padding: 36px 26px 32px;
+  }
+  .wordmark {
+    font-size: 3.75rem;
+  }
+  .brand-title {
+    margin-top: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
