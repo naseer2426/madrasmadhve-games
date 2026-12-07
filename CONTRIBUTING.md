@@ -59,3 +59,24 @@ code reverts, and Cloudflare build retries cannot recover the project.
 Ask Naseer to help before using this recovery path.
 
 Local D1 migrations remain part of local development.
+
+## Publishing secrets checklist
+
+- [ ] Ask Naseer to help grant access to update Worker secrets. Debugging access alone is insufficient.
+- [ ] Store runtime credentials as Cloudflare Worker secrets. Never put them in `wrangler.json`, `VITE_*` variables, frontend code, Git, PRs, screenshots, or logs. Build secrets and runtime secrets are separate settings.
+- [ ] Keep local values in ignored `.dev.vars`. Commit only blank placeholders in `.dev.vars.example`. Agents must use their tool's private secret input rather than asking for values in chat.
+- [ ] Confirm the Cloudflare account and target environment before publishing. Secrets are configured separately for `test` and `prod`; use separate credentials where supported.
+- [ ] Enter values through Wrangler's hidden prompt, or pipe them from a secret manager. Never include secret values in command arguments or shell history. For example:
+
+  ```sh
+  npm exec -- wrangler secret put GOOGLE_CLIENT_SECRET --env test
+  ```
+
+  Use `--env prod` only when updating production. `wrangler secret put` immediately
+  publishes a Worker version. Treat it as a live configuration change. This is
+  the exception to the local deployment restriction above; code and migrations
+  still go through push-to-deploy.
+
+- [ ] Verify the affected behavior without printing values. Rotate exposed credentials at their source and replace them in every affected environment. Session-secret rotation can sign users out.
+
+See Cloudflare's [Worker secrets documentation](https://developers.cloudflare.com/workers/configuration/secrets/).
