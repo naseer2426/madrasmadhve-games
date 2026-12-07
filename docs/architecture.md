@@ -1,27 +1,35 @@
 # Architecture
 
-## Current infrastructure baseline
+Each environment has one Cloudflare Worker with Static Assets and a separate D1
+database. Cloudflare manages DNS and HTTPS for both custom domains.
 
-A Vite-built TypeScript SPA is served by Cloudflare Workers Static Assets.
-`/api/*` always executes the Worker, including browser navigation requests. This
-is important for future OAuth callbacks. Other paths use SPA fallback.
+```mermaid
+flowchart LR
+    Browser --> Domain[Cloudflare custom domain and HTTPS]
+    Domain -->|Pages, JavaScript, CSS| Assets[Workers Static Assets]
+    Domain -->|/api/*| API[Worker API]
+    API -->|DB binding| D1[(D1 database)]
+    API --> Logs[Workers Logs]
+```
 
-Each environment owns a Worker, a D1 database, a custom hostname, and its own
-variables and secrets. Database IDs are public resource identifiers, not secrets.
-Both databases were provisioned in APAC. Static asset responses use `public/_headers`;
-Worker responses must set their own headers.
+- Static Assets delivers the built SPA through Cloudflare's network. Frontend
+  navigation falls back to `index.html`.
+- The Worker handles `/api/*`, including browser navigation to API routes.
+- D1 stores persistent data. The Worker accesses it through its `DB` binding.
+- Workers Logs stores Worker request logs and application errors.
 
-`GET /api/health` checks D1's migrated schema and returns an environment identifier.
-It has no cache and returns 503 on failure without exposing database details.
-Unknown API routes return JSON 404, never the SPA. No user data is stored yet.
+| Branch | Worker and D1 database | Custom domain |
+| --- | --- | --- |
+| `test` | `madrasmadhve-games-test` | `test.madrasmadhve-games.com` |
+| `main` | `madrasmadhve-games-prod` | `madrasmadhve-games.com` |
 
-## Planned, not implemented
+Both D1 databases are in APAC. Environments have separate variables and secrets.
 
-- Google OAuth through Better Auth, with authentication records in D1.
-- Secure cookie sessions, registration on first Google login, and explicit
-  server-side admin authorization.
-- Admin-editable game configuration; active games should capture their settings.
-- Durable Objects only if defined game mechanics require live coordination.
+## Deployment
 
-There is no final game schema or UI design yet. Keep infrastructure independent
-of unspecified game rules. There is no presentation system or simulation service.
+GitHub pushes trigger Cloudflare Builds for the matching environment. Cloudflare
+Builds validates the code, builds the SPA, applies D1 migrations, and deploys the Worker
+with its assets. Preview builds are disabled.
+
+GitHub Actions runs repository checks separately. Cloudflare Builds runs its own
+validation before deployment. See [deployment commands](deployment.md).

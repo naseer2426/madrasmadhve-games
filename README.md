@@ -1,14 +1,11 @@
 # Madras Madhve Games
 
-A web app for game masters and an audience of approximately 40–50 participants.
-
-The first milestone establishes two isolated Cloudflare environments. Google login,
-registration, admin authorization, and the custom games are subsequent work. The
-current landing page is temporary; it does not implement authentication.
+A web app for game masters running custom games for 40 to 50 participants.
+The app uses a Vite SPA, Cloudflare Workers, and D1.
 
 ## Development
 
-Use Node from `.nvmrc`, then:
+Use the Node version in `.nvmrc`.
 
 ```sh
 npm ci
@@ -16,9 +13,7 @@ npm run db:migrate:local
 npm run dev
 ```
 
-Open the address printed by Wrangler. `npm run dev` serves a built SPA and the
-Worker together; restart it after frontend edits. Local D1 data stays in
-`.wrangler/` and does not touch either remote database.
+Restart `npm run dev` after frontend edits. Development uses local D1 data.
 
 ```sh
 npm run check
@@ -27,11 +22,12 @@ npm run build
 
 ## Environments
 
-| Branch | Worker and database | URL |
-| --- | --- | --- |
-| `test` | `madrasmadhve-games-test` | https://test.madrasmadhve-games.com |
-| `main` | `madrasmadhve-games-prod` | https://madrasmadhve-games.com |
+Pushes to each branch deploy through Cloudflare Builds.
 
-Both use Workers Free. Paid upgrades require an explicit user request.
-See [deployment](docs/deployment.md), [architecture](docs/architecture.md),
-[contributing](CONTRIBUTING.md), and [agent instructions](AGENTS.md).
+| Branch | URL |
+| --- | --- |
+| `test` | https://test.madrasmadhve-games.com |
+| `main` | https://madrasmadhve-games.com |
+
+See [architecture](docs/architecture.md), [deployment](docs/deployment.md),
+[contributing](CONTRIBUTING.md), and [pending tasks](docs/pending-tasks.md).
