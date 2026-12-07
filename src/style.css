@@ -1,0 +1,7 @@
+:root { font-family: 'Trebuchet MS', sans-serif; color: #173466; background: #edf3ff; font-synthesis: none; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100svh; display: grid; align-items: center; }
+main { padding: clamp(28px, 8vw, 112px); max-width: 1000px; }
+.brand { font-size: 1.15rem; font-weight: 700; margin: 0 0 4rem; }
+h1 { font-size: clamp(3.5rem, 10vw, 7rem); line-height: 1.05; letter-spacing: -.055em; margin: 0 0 2rem; font-weight: 700; }
+.message { font-size: 1.1rem; line-height: 1.6; max-width: 36ch; }

@@ -1,0 +1,27 @@
+{
+  "name": "madrasmadhve-games",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "npm run build && wrangler dev --env test",
+    "build": "vite build",
+    "check": "tsc --noEmit && node scripts/check-config.mjs",
+    "deploy:test": "node scripts/deploy.mjs test",
+    "deploy:prod": "node scripts/deploy.mjs prod",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local --env test",
+    "db:migrate:test": "wrangler d1 migrations apply DB --remote --env test",
+    "db:migrate:prod": "wrangler d1 migrations apply DB --remote --env prod",
+    "logs:test": "wrangler tail --env test --format json",
+    "logs:prod": "wrangler tail --env prod --format json"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261203.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "wrangler": "4.171.1"
+  }
+}
