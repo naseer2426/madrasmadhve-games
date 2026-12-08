@@ -39,27 +39,32 @@ contributors and agents working on different features.
    containing the pushed commit is active. Check build and runtime logs if it
    fails. An older healthy deployment does not count as a successful deployment
    of the new change. See [deployment verification](docs/deployment.md#verify-a-test-deployment).
-3. Delegate verification to a subagent against
-   `https://test.madrasmadhve-games.com`. Have it test the changed flows, capture
-   results, and take phone and laptop screenshots for affected UI. Record the
-   tested commit, Worker version, URL, and limitations. Local screenshots and
-   local test runs do not qualify as final PR verification proof.
-4. Fetch `test` again and merge it back into the feature branch if it has moved
-   ahead. Other agents can add changes while testing is underway. Resolve
-   conflicts and inspect all incoming changes. If the merge changes the code
-   covered by the evidence, repeat deployment and subagent verification against
-   the resulting version before opening the final PR.
-5. Open the final PR from the feature branch into `main`, the production branch.
+3. Run a quick happy-path check of the changed flow against
+   `https://test.madrasmadhve-games.com`. Confirm the main action succeeds. Keep
+   thorough regression, edge-case, and failure-state checks local; do not repeat
+   them on the deployed app. Capture phone and laptop screenshots for affected
+   UI in ignored `.artifacts/review/`. Upload them as GitHub PR attachments.
+   Record the tested commit, Worker version, URL, result, and limitations.
+4. Open the final PR from the feature branch into `main`, the production branch.
+   Never merge shared `test` into the feature branch; it can contain unrelated
+   features that are not ready for production. Update the feature branch from
+   `main` when needed, then repeat relevant local checks and the deployed
+   happy-path check if the update affects the change.
    Follow the [PR description guide](docs/pull-request-descriptions.md). Include
-   verification proof from the deployed test app, including screenshots for UI
-   changes. Explain what was checked, the results, and limitations. Resolve
-   failing checks and known issues before marking the PR ready for human review.
+   thorough local verification results and the quick deployed check, with
+   deployed screenshots for UI changes. Resolve failing checks and known issues
+   before marking the PR ready for human review.
 
 Fetch before every update to shared `test`. Preserve other contributors' commits;
 never force-push or reset that branch. If a push loses a race, fetch and merge
-again. Confirm the active Worker version before and after deployed verification.
-If another deployment replaces it, verify the replacement includes the intended
-changes and repeat affected checks. Evidence must match the final PR's code.
+again on `test` only. Confirm the active Worker version before and after the
+happy-path check. If another deployment replaces it, confirm the replacement
+contains the feature commit and repeat only the quick happy-path check. Evidence
+must cover the final feature code; record that shared `test` may also contain
+unrelated changes.
+
+Documentation-only changes need link and consistency checks, not deployment or
+app testing.
 
 ## Cloudflare access
 

@@ -19,14 +19,15 @@ loaded data and drafts during refreshes for the same authorized user. Clear
 protected content on confirmed sign-out, identity changes, or loss of access.
 A transient request failure should retain existing data and offer retry.
 
-Before accepting a UI change, open populated states and perform the main action.
-For Users, find a person with a long name/email and several groups, edit their
-access, and reach Save at narrow phone and laptop widths. Exercise empty,
+Before accepting a UI change, open populated states locally and perform the main
+action. For Users, find a person with a long name/email and several groups, edit
+their access, and reach Save at narrow phone and laptop widths. Exercise empty,
 loading, error, protected-admin, and stale-edit states. Inspect the rendered
 screen, fix concrete layout or interaction problems, and reopen that same state.
 The browser fixtures in `tests/browser/fixtures.ts` make these states repeatable.
-Run them with `npm run test:ui`; these local API fixtures supplement deployed
-verification and do not replace it.
+Run them with `npm run test:ui`. Keep this thorough verification local. On the
+deployed test app, run only a quick happy-path check of the changed flow and
+capture the phone and laptop screenshots required for PR review.
 
 These practices follow the component reuse, preview fixtures, and state ownership
 in [gtn2](https://github.com/naseer-home-server/gtn2/tree/484b8a1968ad745c23b312cd0b27e86cf65755ac/game/frontend).

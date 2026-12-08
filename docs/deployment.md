@@ -18,7 +18,8 @@ build history contains deployment logs. Each environment exposes `/api/health`.
 
 Merging a feature into shared `test` and pushing triggers deployment. Wait for
 that commit's build to succeed and its Worker version to become active before
-starting deployed tests. Use Wrangler to inspect the deployment:
+starting the quick deployed happy-path check. Use Wrangler to inspect the
+deployment:
 
 ```sh
 npm exec -- wrangler deployments list --env test
@@ -41,8 +42,14 @@ The final output includes the tested commit, deployment ID, and Worker versions.
 An older healthy deployment cannot satisfy the wait. A newer shared-test
 version also cannot silently satisfy a wait for a different commit.
 
-Have a subagent verify the deployed app. Record the commit, active Worker version,
-URL, results, and UI screenshots. Confirm the version again after verification.
-Use this deployed evidence in the feature-to-`main` PR. Follow the
-[feature workflow](../CONTRIBUTING.md#feature-workflow) to merge newer `test`
-changes back into the feature branch and repeat verification when necessary.
+Run a quick happy-path check of the changed flow on the deployed app. Keep
+thorough regression, edge-case, and failure-state testing local. Record the
+commit, active Worker version, URL, result, and UI screenshots. Confirm the
+version again after the check. If it changed, confirm the replacement contains
+the feature commit and repeat only the quick happy-path check.
+
+Include local verification results and this deployed check in the
+feature-to-`main` PR. Follow the
+[feature workflow](../CONTRIBUTING.md#feature-workflow). Never merge shared
+`test` back into a feature branch; it can contain unrelated features that are
+not ready for production.

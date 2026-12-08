@@ -1,9 +1,9 @@
 # Project decisions
 
 - Follow the [feature workflow](CONTRIBUTING.md#feature-workflow): verify locally,
-  merge into shared `test`, confirm deployment with Wrangler, delegate deployed
-  testing, merge newer `test` back, then open the feature-to-`main` PR. Final PR
-  verification proof must come from the deployed test app.
+  merge into shared `test`, confirm deployment with Wrangler, run a quick deployed
+  happy-path check, then open the feature-to-`main` PR. Never merge shared `test`
+  into a feature branch. Include local results and the deployed check in the PR.
 - Paid Cloudflare services require user approval.
 - Design participant flows for phones. Admins may also use laptops.
 - Follow [frontend conventions](docs/frontend.md): React Router navigation, shared
