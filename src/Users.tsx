@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, type Role, type User } from './account';
 import './directory.css';
+import { Link } from 'react-router-dom';
 const roleNames = { admin: 'Admin', leader: 'Leader', player: 'Player' };
 
 function RoleBadge({ role }: { role: Role }) {
@@ -79,6 +80,8 @@ function AccessEditor({ user, suggestions, close, saved, reload }: {
 
 export function Users({ currentId, refreshAccount }: { currentId: string; refreshAccount: () => void }) {
   const filterControl = useRef<HTMLSelectElement>(null);
+  const [reloadAttempt, setReloadAttempt] = useState(0);
+  const reload = () => { setEditing(null); setReloadAttempt(value => value + 1); refreshAccount(); };
   const [data, setData] = useState<{users: User[]; total: number} | null>(null);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
@@ -87,11 +90,12 @@ export function Users({ currentId, refreshAccount }: { currentId: string; refres
   const [message, setMessage] = useState('');
   useEffect(() => {
     const controller = new AbortController();
+    setError('');
     api<{users: User[]; total: number}>('/api/admin/users', {signal: controller.signal}).then(setData).catch(err => {
       if (!controller.signal.aborted) setError(err instanceof ApiError ? err.message : 'Could not load users.');
     });
     return () => controller.abort();
-  }, []);
+  }, [reloadAttempt]);
   const users = data?.users || [];
   const term = query.trim().toLowerCase();
   const visible = users.filter(u => (!filter || u.role === filter) &&
@@ -109,10 +113,10 @@ export function Users({ currentId, refreshAccount }: { currentId: string; refres
     });
   }
   return <div className="access-directory"><header className="mast"><div className="mast-inner">
-    <a className="brand" href="/"><img src="/favicon.svg" width="32" height="32" alt="" />Madras Madhve Games</a>
-    <nav aria-label="Main navigation"><a href="/">Home</a><a href="/admin/users" aria-current="page">Users</a></nav>
+    <Link className="brand" to="/"><img src="/favicon.svg" width="32" height="32" alt="" />Madras Madhve Games</Link>
+    <nav aria-label="Main navigation"><Link to="/">Home</Link><Link to="/admin/users" aria-current="page">Users</Link></nav>
   </div></header><main className="container"><h1>Users</h1><p className="subtitle">Manage account roles and groups.</p>
-    {error ? <div className="error" role="alert">{error} <button onClick={refreshAccount}>Reload users</button></div> :
+    {error ? <div className="error" role="alert">{error} <button onClick={reload}>Reload users</button></div> :
       !data ? <p role="status">Loading users…</p> : <section className="panel list-panel" aria-label="User directory">
         <div className="tools"><div className="directory-title"><h2>Directory</h2><span>{data.total}</span></div>
           <div className="filters"><div className="search"><input type="search" aria-label="Search users" placeholder="Search users" value={query} onChange={e => setQuery(e.target.value)} /></div>
@@ -127,6 +131,6 @@ export function Users({ currentId, refreshAccount }: { currentId: string; refres
         </li>)}</ul>
         {!visible.length && <div className="empty">{users.length ? <>No matching users. <button onClick={() => { setQuery(''); setFilter(''); }}>Clear filters</button></> : 'No users have registered yet.'}</div>}
       </section>}
-    {editing && <AccessEditor user={editing} suggestions={[...new Set(users.flatMap(u => u.groups))].sort()} close={() => setEditing(null)} saved={saved} reload={refreshAccount} />}
+    {editing && <AccessEditor user={editing} suggestions={[...new Set(users.flatMap(u => u.groups))].sort()} close={() => setEditing(null)} saved={saved} reload={reload} />}
   </main></div>;
 }
