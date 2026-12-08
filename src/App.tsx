@@ -3,8 +3,11 @@ import { ApiError, api, auth, type Config, type User } from './account';
 import { GameArtwork } from './GameArtwork';
 import { SignIn } from './SignIn';
 import { Users } from './Users';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 export function App() {
+  const { pathname: path } = useLocation();
+  const navigate = useNavigate();
   const { data: session } = auth.useSession();
   const [profile, setProfile] = useState<User | null>(null);
   const [config, setConfig] = useState<Config | null>(null);
@@ -16,17 +19,19 @@ export function App() {
   useEffect(() => {
     const controller = new AbortController();
     const options = { signal: controller.signal };
-    setProfile(null);
-    setConfig(null);
     setError('');
     async function load() {
       try {
         const { user } = await api<{ user: User }>('/api/me', options);
-        if (user.role !== 'admin' && location.pathname === '/admin/users') history.replaceState(null, '', '/');
+        if (controller.signal.aborted) return;
         setProfile(user);
+        setConfig(null);
       } catch (err) {
         if (!(err instanceof ApiError && err.status === 401)) throw err;
-        setConfig(await api<Config>('/api/config', options));
+        if (controller.signal.aborted) return;
+        setProfile(null);
+        const config = await api<Config>('/api/config', options);
+        if (!controller.signal.aborted) setConfig(config);
       }
     }
     load().catch(() => {
@@ -45,13 +50,18 @@ export function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (profile && profile.role !== 'admin' && path === '/admin/users') navigate('/', { replace: true });
+  }, [profile, path, navigate]);
+
   async function signOut() {
     setBusy(true);
     setError('');
     try {
       const result = await auth.signOut();
       if (result.error) throw result.error;
-      history.replaceState(null, '', '/');
+      setProfile(null);
+      navigate('/', { replace: true });
       refresh();
     } catch {
       setError("Couldn't sign out. Please try again.");
@@ -61,12 +71,12 @@ export function App() {
   }
 
   const admin = profile?.role === 'admin';
-  const directory = admin && location.pathname === '/admin/users';
-  if (directory) return <Users currentId={profile.id} refreshAccount={refresh} />;
+  const directory = admin && path === '/admin/users';
+  if (directory) return <Users key={profile.id} currentId={profile.id} refreshAccount={refresh} />;
   return <div className="page">
     {admin && <nav className="main-nav" aria-label="Main navigation">
-      <a href="/" aria-current="page">Home</a>
-      <a href="/admin/users">Users</a>
+      <Link to="/" aria-current="page">Home</Link>
+      <Link to="/admin/users">Users</Link>
     </nav>}
     <main className={'welcome' + (config?.passwordSignIn ? ' with-password' : '')}>
       <div className="introduction">

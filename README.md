@@ -44,6 +44,8 @@ another save has changed the user.
 ```sh
 npm run check
 npm test
+npm exec -- playwright install chromium
+npm run test:ui
 ```
 
 ## Environments
