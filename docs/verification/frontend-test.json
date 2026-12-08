@@ -70,8 +70,8 @@
       "differingPixels": 0,
       "differenceBounds": null,
       "paths": [
-        "docs/screenshots/login-before-mobile.png",
-        "docs/screenshots/login-after-mobile.png"
+        "https://github.com/user-attachments/assets/0cdee834-d26c-47a5-8aca-976495b935f0",
+        "https://github.com/user-attachments/assets/e8accf63-78cf-4d33-8e0f-5ad929f0fd01"
       ]
     },
     "laptop": {
@@ -91,8 +91,8 @@
       "differingPixels": 0,
       "differenceBounds": null,
       "paths": [
-        "docs/screenshots/login-before-desktop.png",
-        "docs/screenshots/login-after-desktop.png"
+        "https://github.com/user-attachments/assets/1c4fe398-19fd-4515-b876-1a12c463392c",
+        "https://github.com/user-attachments/assets/f8acb416-a2c4-47b4-bc40-75021ddd80b2"
       ]
     }
   },
@@ -104,36 +104,36 @@
     "sourceInspection": "Inspection of the deployed commit confirmed BrowserRouter, shared AdminNav links, and the shared Button, Input, Label, Badge and NativeSelect imports. The commit scopes Tailwind utilities to .admin-ui and omits Preflight. This source inspection supplements the hosted evidence."
   },
   "artifactPaths": [
-    "docs/screenshots/users-desktop.png",
-    "docs/screenshots/users-edit-desktop.png",
-    "docs/screenshots/users-mobile.png",
-    "docs/screenshots/users-edit-mobile.png",
-    "docs/screenshots/users-refresh-mobile.png",
-    "docs/screenshots/users-frontend-stale-mobile.png",
-    "docs/screenshots/users-reload-error-mobile.png",
-    "docs/screenshots/login-before-mobile.png",
-    "docs/screenshots/login-after-mobile.png",
-    "docs/screenshots/login-before-desktop.png",
-    "docs/screenshots/login-after-desktop.png"
+    "https://github.com/user-attachments/assets/f036a088-531f-4977-971a-c0d67cc72618",
+    "https://github.com/user-attachments/assets/0614b582-9cb2-479a-837c-29c51b331c9a",
+    "https://github.com/user-attachments/assets/35dc88bb-58c5-4254-97ed-3e03eb725d23",
+    "https://github.com/user-attachments/assets/df83b196-d83a-445c-8439-6b140cf6dbb6",
+    "https://github.com/user-attachments/assets/d242376a-1e3a-4352-811b-c09282c1a064",
+    "https://github.com/user-attachments/assets/a103b1f0-1bed-42b3-9ade-74f7fec69e33",
+    "https://github.com/user-attachments/assets/2db56164-a966-476a-b4dc-2cdd93f4fd31",
+    "https://github.com/user-attachments/assets/0cdee834-d26c-47a5-8aca-976495b935f0",
+    "https://github.com/user-attachments/assets/e8accf63-78cf-4d33-8e0f-5ad929f0fd01",
+    "https://github.com/user-attachments/assets/1c4fe398-19fd-4515-b876-1a12c463392c",
+    "https://github.com/user-attachments/assets/f8acb416-a2c4-47b4-bc40-75021ddd80b2"
   ],
   "artifactDetails": {
-    "docs/screenshots/users-desktop.png": "Hosted Users directory filtered to four disposable fixtures at 1366 × 860 CSS pixels.",
-    "docs/screenshots/users-edit-desktop.png": "Hosted native Edit access dialog for the long fixture at 1366 × 860 CSS pixels.",
-    "docs/screenshots/users-mobile.png": "Hosted Users directory filtered to four disposable fixtures at 390 × 844 CSS pixels.",
-    "docs/screenshots/users-edit-mobile.png": "Hosted native Edit access dialog for the long fixture at 390 × 844 CSS pixels.",
-    "docs/screenshots/users-refresh-mobile.png": "Hosted 320 × 640 native editor during an injected 700 ms hold on the real account response. The selected role and unsaved group remain visible.",
-    "docs/screenshots/users-frontend-stale-mobile.png": "Hosted 390 × 844 editor after a real 409 from a concurrent fixture update.",
-    "docs/screenshots/users-reload-error-mobile.png": "Hosted 390 × 844 Users directory retains the two filtered rows after an injected network abort.",
-    "docs/screenshots/login-before-mobile.png": "Hosted login baseline on commit 72d499e at the phone viewport.",
-    "docs/screenshots/login-after-mobile.png": "Hosted login at the verified commit, pixel-identical to the phone baseline.",
-    "docs/screenshots/login-before-desktop.png": "Hosted login baseline on commit 72d499e at the laptop viewport.",
-    "docs/screenshots/login-after-desktop.png": "Hosted login at the verified commit, pixel-identical to the laptop baseline."
+    "https://github.com/user-attachments/assets/f036a088-531f-4977-971a-c0d67cc72618": "Hosted Users directory filtered to four disposable fixtures at 1366 \u00d7 860 CSS pixels.",
+    "https://github.com/user-attachments/assets/0614b582-9cb2-479a-837c-29c51b331c9a": "Hosted native Edit access dialog for the long fixture at 1366 \u00d7 860 CSS pixels.",
+    "https://github.com/user-attachments/assets/35dc88bb-58c5-4254-97ed-3e03eb725d23": "Hosted Users directory filtered to four disposable fixtures at 390 \u00d7 844 CSS pixels.",
+    "https://github.com/user-attachments/assets/df83b196-d83a-445c-8439-6b140cf6dbb6": "Hosted native Edit access dialog for the long fixture at 390 \u00d7 844 CSS pixels.",
+    "https://github.com/user-attachments/assets/d242376a-1e3a-4352-811b-c09282c1a064": "Hosted 320 \u00d7 640 native editor during an injected 700 ms hold on the real account response. The selected role and unsaved group remain visible.",
+    "https://github.com/user-attachments/assets/a103b1f0-1bed-42b3-9ade-74f7fec69e33": "Hosted 390 \u00d7 844 editor after a real 409 from a concurrent fixture update.",
+    "https://github.com/user-attachments/assets/2db56164-a966-476a-b4dc-2cdd93f4fd31": "Hosted 390 \u00d7 844 Users directory retains the two filtered rows after an injected network abort.",
+    "https://github.com/user-attachments/assets/0cdee834-d26c-47a5-8aca-976495b935f0": "Hosted login baseline on commit 72d499e at the phone viewport.",
+    "https://github.com/user-attachments/assets/e8accf63-78cf-4d33-8e0f-5ad929f0fd01": "Hosted login at the verified commit, pixel-identical to the phone baseline.",
+    "https://github.com/user-attachments/assets/1c4fe398-19fd-4515-b876-1a12c463392c": "Hosted login baseline on commit 72d499e at the laptop viewport.",
+    "https://github.com/user-attachments/assets/f8acb416-a2c4-47b4-bc40-75021ddd80b2": "Hosted login at the verified commit, pixel-identical to the laptop baseline."
   },
   "limitations": [
     "The second T3 Preview incognito tab had a separate cookie store. Cross-tab client sign-out synchronization was not exercised. The hosted sign-out, server-side revocation and separate-session demotion checks completed.",
     "Focus and visibility refresh checks used synthetic events in a visible Chromium tab. Layout checks used CSS viewport sizes in Chromium.",
     "Google sign-in and changes to existing accounts were outside the fixture-based checks.",
-    "The laptop captures use T3 Preview's 1280 × 806 PNG output for a 1366 × 860 CSS viewport. Both laptop login captures have the same dimensions."
+    "The laptop captures use T3 Preview's 1280 \u00d7 806 PNG output for a 1366 \u00d7 860 CSS viewport. Both laptop login captures have the same dimensions."
   ],
   "findings": [],
   "checks": [
@@ -397,7 +397,7 @@
       }
     },
     {
-      "name": "Shared interactive controls meet 44 × 44 CSS pixels at desktop",
+      "name": "Shared interactive controls meet 44 \u00d7 44 CSS pixels at desktop",
       "outcome": "pass",
       "observed": {
         "measured": 16,
@@ -431,7 +431,7 @@
       }
     },
     {
-      "name": "Shared interactive controls meet 44 × 44 CSS pixels at mobile",
+      "name": "Shared interactive controls meet 44 \u00d7 44 CSS pixels at mobile",
       "outcome": "pass",
       "observed": {
         "measured": 16,
@@ -463,11 +463,11 @@
           "saveReachable": false
         },
         "saveReachable": true,
-        "saveReachabilityDetail": "At 320 × 640 CSS pixels, scrollIntoView left 0.008 px of the button past the viewport. Scrolling the dialog to the bottom exposed the full button and hit testing reached Save."
+        "saveReachabilityDetail": "At 320 \u00d7 640 CSS pixels, scrollIntoView left 0.008 px of the button past the viewport. Scrolling the dialog to the bottom exposed the full button and hit testing reached Save."
       }
     },
     {
-      "name": "Shared interactive controls meet 44 × 44 CSS pixels at narrow",
+      "name": "Shared interactive controls meet 44 \u00d7 44 CSS pixels at narrow",
       "outcome": "pass",
       "observed": {
         "measured": 16,
@@ -840,5 +840,6 @@
   "summary": {
     "pass": 31,
     "fail": 0
-  }
+  },
+  "artifactStorage": "GitHub PR attachments; review image binaries are not versioned."
 }

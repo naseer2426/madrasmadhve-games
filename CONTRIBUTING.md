@@ -41,7 +41,9 @@ contributors and agents working on different features.
    of the new change. See [deployment verification](docs/deployment.md#verify-a-test-deployment).
 3. Delegate verification to a subagent against
    `https://test.madrasmadhve-games.com`. Have it test the changed flows, capture
-   results, and take phone and laptop screenshots for affected UI. Record the
+   results, and take phone and laptop screenshots for affected UI in ignored
+   `.artifacts/review/`. Upload them as GitHub PR attachments rather than adding
+   review images to Git. Record the
    tested commit, Worker version, URL, and limitations. Local screenshots and
    local test runs do not qualify as final PR verification proof.
 4. Fetch `test` again and merge it back into the feature branch if it has moved
