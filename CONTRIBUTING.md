@@ -2,7 +2,9 @@
 
 ## Contributing checklist
 
-Cloudflare access is not required for local development or pull requests.
+Completing a contribution requires GitHub access and Cloudflare access to the test
+project. Contributors must check deployment status and investigate build or runtime
+logs before handing work back for production review.
 
 - [ ] Install Git and the Node version in `.nvmrc`. Node includes npm.
 - [ ] Use the human contributor's GitHub identity. Ask Naseer to help grant repository access.
@@ -21,18 +23,54 @@ Cloudflare access is not required for local development or pull requests.
 
 - [ ] Give the agent browser automation tooling that can open the local app, interact with it, and capture screenshots or recordings.
 - [ ] Apply the bundled [unslop skill](.agents/skills/unslop/SKILL.md) to documentation and replies.
-- [ ] Branch from `test` and open pull requests into `test`. Promote reviewed changes to `main` for production.
-- [ ] Run `npm run check`, `npm run build`, and tests relevant to the change.
-- [ ] Verify the changed behavior in the browser. Code and unit tests alone are insufficient, except for tiny changes or documentation edits.
-- [ ] Include reviewable testing evidence in the PR. Describe the scenarios, results, and limitations.
-- [ ] For UI changes, attach screenshots of the affected screens to the PR. Include phone views and laptop views where supported. Add recordings when they help demonstrate interactions.
 
-## Debug deployed application checklist
+## Feature workflow
 
-Complete these steps when you need remote logs, settings, or database access.
+Production uses `main`. The `test` branch and its deployed app are shared by
+contributors and agents working on different features.
+
+1. Create a feature branch from current `main`. Implement and test locally until
+   the change works. Run `npm run check`, `npm run build`, and relevant tests.
+   Verify UI behavior locally on phones and laptops where supported. Follow the
+   [frontend conventions](docs/frontend.md): use populated fixtures, complete the
+   main action with long values present, and reopen the same state after fixes.
+2. Fetch the latest branches, merge the feature branch into `test`, and push
+   `test` to trigger Cloudflare Builds. Use Wrangler to wait until the deployment
+   containing the pushed commit is active. Check build and runtime logs if it
+   fails. An older healthy deployment does not count as a successful deployment
+   of the new change. See [deployment verification](docs/deployment.md#verify-a-test-deployment).
+3. Delegate verification to a subagent against
+   `https://test.madrasmadhve-games.com`. Have it test the changed flows, capture
+   results, and take phone and laptop screenshots for affected UI in ignored
+   `.artifacts/review/`. Upload them as GitHub PR attachments rather than adding
+   review images to Git. Record the
+   tested commit, Worker version, URL, and limitations. Local screenshots and
+   local test runs do not qualify as final PR verification proof.
+4. Fetch `test` again and merge it back into the feature branch if it has moved
+   ahead. Other agents can add changes while testing is underway. Resolve
+   conflicts and inspect all incoming changes. If the merge changes the code
+   covered by the evidence, repeat deployment and subagent verification against
+   the resulting version before opening the final PR.
+5. Open the final PR from the feature branch into `main`, the production branch.
+   Follow the [PR description guide](docs/pull-request-descriptions.md). Include
+   verification proof from the deployed test app, including screenshots for UI
+   changes. Explain what was checked, the results, and limitations. Resolve
+   failing checks and known issues before marking the PR ready for human review.
+
+Fetch before every update to shared `test`. Preserve other contributors' commits;
+never force-push or reset that branch. If a push loses a race, fetch and merge
+again. Confirm the active Worker version before and after deployed verification.
+If another deployment replaces it, verify the replacement includes the intended
+changes and repeat affected checks. Evidence must match the final PR's code.
+
+## Cloudflare access
+
+Complete these steps before the shared test deployment and verification steps.
 
 - [ ] Create a Cloudflare user account. Ask Naseer to help invite that user to the Cloudflare account that owns this project.
-- [ ] Ask Naseer to help grant read access for debugging. Worker logs and settings need `Metadata Read-Only`; direct D1 reads need separate `D1 Read` permission. Ask Naseer to help with production access separately.
+- [ ] Obtain access to the test Worker, deployment/version status, build history,
+  build logs, and runtime logs. Direct D1 reads need separate database permission.
+  Ask Naseer for missing access and for any production access separately.
 - [ ] Sign in as the contributor and verify that Naseer's account appears:
 
   ```sh
@@ -44,7 +82,9 @@ Complete these steps when you need remote logs, settings, or database access.
   user on the same machine can use it. Keep `account_id` in `wrangler.json` unchanged.
 
 - [ ] If granular resource-scoped permissions or unattended automation require a token, ask Naseer to help provision one. Configure `CLOUDFLARE_API_TOKEN` in that environment. Browser login does not currently support granular authorization.
-- [ ] Confirm that `npm run logs:test` can stream test logs. Use the Cloudflare dashboard's build history for deployment logs.
+- [ ] Confirm that `npm exec -- wrangler deployments status --env test` works and
+  `npm run logs:test` can stream test logs. Confirm access to Cloudflare Builds
+  history and build logs as well.
 
 See Cloudflare's [browser login documentation](https://developers.cloudflare.com/workers/wrangler/commands/general/#login)
 and [permission documentation](https://developers.cloudflare.com/workers/authorization/#use-granular-permissions-with-wrangler).

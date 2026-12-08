@@ -7,7 +7,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "npm run build && wrangler dev --env test --infer-origin-from-routes=false",
+    "dev": "npm run build && node scripts/dev.mjs",
     "build": "vite build",
     "check": "tsc --noEmit && node scripts/check-config.mjs",
     "deploy:test": "node scripts/deploy.mjs test",
@@ -17,14 +17,19 @@
     "db:migrate:prod": "wrangler d1 migrations apply DB --remote --env prod",
     "logs:test": "wrangler tail --env test --format json",
     "logs:prod": "wrangler tail --env prod --format json",
-    "test": "npm run build && wrangler deploy --dry-run --env test --outdir .wrangler/test && node --test tests/auth.test.mjs"
+    "test": "npm run build && wrangler deploy --dry-run --env test --outdir .wrangler/test && node --test tests/*.test.mjs",
+    "wait:deploy:test": "node scripts/wait-deployment.mjs test",
+    "test:ui": "playwright test"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261203.1",
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "miniflare": "5.20261203.0-beta",
+    "tailwindcss": "^4.3.5",
     "typescript": "7.0.2",
     "vite": "8.4.1",
     "wrangler": "4.171.1"
@@ -34,8 +39,14 @@
     "@fontsource/cormorant-garamond": "5.3.1",
     "@fontsource/dm-sans": "5.3.1",
     "better-auth": "1.7.30",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "drizzle-orm": "0.45.4",
+    "lucide-react": "^1.89.0",
+    "radix-ui": "^1.8.4",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.7",
+    "tailwind-merge": "^3.7.3"
   }
 }

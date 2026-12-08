@@ -1,4 +1,5 @@
-import { authEnabled, createAuth, type AuthEnv } from './auth';
+import { accessApi } from './access';
+import { authEnabled, googleEnabled, passwordEnabled, createAuth, type AuthEnv } from './auth';
 
 interface Env extends AuthEnv {
   ASSETS: Fetcher;
@@ -12,7 +13,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/api/config') {
       return Response.json(
-        { googleSignIn: authEnabled(env) },
+        { googleSignIn: googleEnabled(env), passwordSignIn: passwordEnabled(env) },
         { headers: { 'Cache-Control': 'no-store' } },
       );
     }
@@ -39,7 +40,20 @@ export default {
           { status: 503 },
         );
       }
-      return createAuth(env).handler(request);
+      if (!passwordEnabled(env) && ['/api/auth/sign-up/email', '/api/auth/sign-in/email', '/api/auth/sign-in/username'].includes(url.pathname)) {
+        return Response.json({ message: 'Password sign-in is disabled.' }, { status: 403 });
+      }
+      try {
+        return await createAuth(env).handler(request);
+      } catch {
+        // Drizzle errors can contain plaintext test credentials in bound values.
+        console.error({ event: 'auth_request_failed' });
+        return Response.json({ message: 'Authentication is temporarily unavailable.' }, { status: 503 });
+      }
+    }
+    if (url.pathname === '/api/me' || url.pathname.startsWith('/api/admin/')) {
+      if (!authEnabled(env)) return Response.json({ message: 'Sign in to continue.' }, { status: 401 });
+      return accessApi(request, env);
     }
     if (url.pathname === '/api/health' && request.method === 'GET') {
       try {

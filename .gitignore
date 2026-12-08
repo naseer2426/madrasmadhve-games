@@ -8,3 +8,9 @@ dist/
 coverage/
 *.log
 .DS_Store
+playwright-report/
+test-results/
+
+# Temporary review evidence is uploaded to PRs, not committed.
+.artifacts/
+docs/screenshots/

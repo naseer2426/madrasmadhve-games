@@ -1,0 +1,86 @@
+@import "tailwindcss/theme.css" layer(theme);
+
+/* The original Home and sign-in screens keep their existing stylesheet. */
+@source "./";
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--background);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--background);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-ring: var(--primary);
+  --color-destructive: var(--destructive);
+}
+
+@font-face {
+  font-family: 'Directory Sans';
+  src: url('@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@scope (.admin-ui) {
+  :scope {
+    --background: white;
+    --foreground: #192739;
+    --primary: #204f91;
+    --secondary: #e6edf1;
+    --muted: #f3f5f7;
+    --muted-foreground: #556575;
+    --input: #a9b7c4;
+    --border: #d9e0e5;
+    --destructive: #943923;
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  *, ::before, ::after { border-width: 0; border-style: solid }
+  @tailwind utilities source(none);
+}
+
+@scope (.access-directory) {
+  :scope { min-height: 100svh }
+  h1, h2, strong, .brand, .column-head, .avatar { font-family: 'Directory Sans', 'DM Sans', sans-serif }
+  h1, h2, p, form label { margin: 0 }
+  h1 { font-size: clamp(2.15rem,4vw,3rem); line-height: 1.12; letter-spacing: -.055em }
+  h2 { color: inherit; font-size: 1.2rem; font-weight: 700; letter-spacing: -.035em }
+  button, input, select { font-family: inherit; color: inherit }
+  button { background-color: transparent }
+  small { display: block; color: var(--muted-foreground); line-height: 1.45 }
+  .mast { background: #172d40; color: white }
+  .mast-inner, .directory-content { max-width: 1184px; margin: auto; padding-inline: 32px }
+  .mast-inner { display: flex; align-items: center; gap: 42px; min-height: 72px }
+  .brand { display: inline-flex; align-items: center; min-height: 44px; gap: 12px; color: inherit; font-size: 1.18rem; letter-spacing: -.035em; font-weight: 700; text-decoration: none }
+  .mast nav { display: flex; gap: 4px; align-self: stretch }
+  .mast nav a { padding: 0 18px; min-height: 44px; border-block: 3px solid transparent; display: grid; align-items: center; font-weight: 500; text-decoration: none; color: #cbd5de }
+  .mast nav a[aria-current] { background: #233e50; border-bottom-color: #a6edce; color: white }
+  .mast nav a:hover { color: white }
+  .directory-content { padding-block: 44px 64px }
+  .directory-row { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(74px,.43fr) minmax(0,1fr) 52px; gap: 18px; align-items: center; padding: 15px 24px; border-top: 1px solid var(--border) }
+  .column-head { background: var(--muted); color: var(--muted-foreground); font-size: .8rem; font-weight: 700; padding-block: 10px }
+  .avatar { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 700 }
+  .tone-0 { background: #dce8f9; color: #36527d }
+  .tone-1 { background: #d9ebe4; color: #27624e }
+  .tone-2 { background: #f3e4d3; color: #765031 }
+  .tone-3 { background: #e7e2f5; color: #5e457c }
+  dialog { width: min(460px,calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 0; border-radius: 14px; background: var(--background); color: var(--foreground); box-shadow: 0 12px 60px #14283c33 }
+  dialog::backdrop { background: #132d43a6 }
+  @media (max-width: 690px) {
+    .mast-inner, .directory-content { padding-inline: 16px }
+    .mast-inner { flex-wrap: wrap; gap: 0; padding-top: 8px }
+    .brand { font-size: 1.04rem }
+    .mast nav { width: 100% }
+    .directory-content { padding-block: 28px }
+    .directory-row { grid-template-columns: auto minmax(0,1fr) auto; gap: 10px; padding: 14px 16px }
+    .column-head { display: none }
+    .person { grid-column: span 2 }
+    .row-groups { grid-column: 2 / -1 }
+    .edit { grid-column: 3; grid-row: 1 }
+    dialog { margin: auto auto 0; width: 100%; max-width: 100%; border-radius: 16px 16px 0 0 }
+  }
+}

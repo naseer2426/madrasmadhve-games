@@ -11,4 +11,5 @@ function npm(...args) { execFileSync('npm', args, { stdio: 'inherit' }); }
 npm('run', 'check');
 npm('run', 'build');
 npm('exec', '--', 'wrangler', 'd1', 'migrations', 'apply', 'DB', '--remote', '--env', environment);
-npm('exec', '--', 'wrangler', 'deploy', '--env', environment);
+const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+npm('exec', '--', 'wrangler', 'deploy', '--env', environment, '--tag', commit);

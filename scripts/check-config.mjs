@@ -18,5 +18,7 @@ for (const environment of ['test', 'prod']) {
 }
 assert.equal(config.env.prod.vars.APP_URL, 'https://madrasmadhve-games.com');
 assert.equal(config.env.test.vars.APP_URL, 'https://test.madrasmadhve-games.com');
+assert.equal(config.env.test.vars.PASSWORD_AUTH_ENABLED, 'true');
+assert.notEqual(config.env.prod.vars.PASSWORD_AUTH_ENABLED, 'true');
 assert.deepEqual(config.assets.run_worker_first, ['/api/*']);
 console.log('Environment configuration is valid; test and production databases are separate.');

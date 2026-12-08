@@ -1,0 +1,34 @@
+# Frontend conventions
+
+Use React Router for application navigation and shadcn/ui with Tailwind for new
+application controls. Reuse components from `src/components/ui` before adding
+custom controls. Keep shared control styles and semantic tokens in one place;
+page styles should arrange content rather than redefine buttons and inputs.
+Keep the approved participant login design intact when changing admin pages.
+Tailwind utilities and tokens are scoped to `.admin-ui`; Preflight is omitted
+while login uses its existing stylesheet. Preserve this isolation when adding
+components through `components.json`.
+
+Use `AdminNav` for admin navigation. Add routes with React Router links so
+navigation preserves the document and browser back/forward work. Do not clear
+loaded content merely because a background request has started.
+
+Account data belongs above routes. Directory data belongs to Users. Unsaved
+role and group edits belong to the editor for the selected account. Preserve
+loaded data and drafts during refreshes for the same authorized user. Clear
+protected content on confirmed sign-out, identity changes, or loss of access.
+A transient request failure should retain existing data and offer retry.
+
+Before accepting a UI change, open populated states and perform the main action.
+For Users, find a person with a long name/email and several groups, edit their
+access, and reach Save at narrow phone and laptop widths. Exercise empty,
+loading, error, protected-admin, and stale-edit states. Inspect the rendered
+screen, fix concrete layout or interaction problems, and reopen that same state.
+The browser fixtures in `tests/browser/fixtures.ts` make these states repeatable.
+Run them with `npm run test:ui`; these local API fixtures supplement deployed
+verification and do not replace it.
+
+These practices follow the component reuse, preview fixtures, and state ownership
+in [gtn2](https://github.com/naseer-home-server/gtn2/tree/484b8a1968ad745c23b312cd0b27e86cf65755ac/game/frontend).
+Custom visual redesign needs the user's theme or reference and a defined scope.
+A functioning first render is the start of visual review, not its completion.
