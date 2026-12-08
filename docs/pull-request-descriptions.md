@@ -27,11 +27,13 @@ the code itself, close to the claim it supports.
   Include the device or viewport when it matters.
 - For changes without a visible interface, show observed results such as actual
   API responses or service behavior. Remove secrets and personal data.
+- Distinguish thorough local verification from the quick deployed happy-path
+  check. Do not repeat the local regression suite on the deployed app.
 - State material limits, such as mocked services or browsers not checked.
 
-Passing builds, unit tests, and code checks are required for every PR. Keep
-their commands and passing results out of the description. CI already reports
-them. Verification here must demonstrate the behavior, not repeat CI status.
+For runtime changes, passing builds, unit tests, and code checks are required.
+Keep their commands and passing results out of the description. CI already
+reports them. Verification here must demonstrate the behavior, not repeat CI status.
 
 For documentation changes, link to the rendered document and check its links
 and consistency with the contribution instructions. Do not invent runtime
