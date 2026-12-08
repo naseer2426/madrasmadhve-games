@@ -23,6 +23,7 @@ logs before handing work back for production review.
 
 - [ ] Give the agent browser automation tooling that can open the local app, interact with it, and capture screenshots or recordings.
 - [ ] Apply the bundled [unslop skill](.agents/skills/unslop/SKILL.md) to documentation and replies.
+
 ## Feature workflow
 
 Production uses `main`. The `test` branch and its deployed app are shared by
@@ -47,8 +48,9 @@ contributors and agents working on different features.
    covered by the evidence, repeat deployment and subagent verification against
    the resulting version before opening the final PR.
 5. Open the final PR from the feature branch into `main`, the production branch.
-   Include verification proof from the deployed test app, including screenshots
-   for UI changes. Explain what was checked, the results, and limitations. Resolve
+   Follow the [PR description guide](docs/pull-request-descriptions.md). Include
+   verification proof from the deployed test app, including screenshots for UI
+   changes. Explain what was checked, the results, and limitations. Resolve
    failing checks and known issues before marking the PR ready for human review.
 
 Fetch before every update to shared `test`. Preserve other contributors' commits;

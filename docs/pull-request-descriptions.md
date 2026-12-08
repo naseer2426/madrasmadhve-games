@@ -1,0 +1,38 @@
+# Pull request descriptions
+
+Help reviewers see at a glance that the change works. Prefer images and videos
+to prose. Keep text short and use small bullet points when details are needed.
+
+Use this order:
+
+## Issue or feature
+
+Start with one succinct description of the problem or feature. State the
+user-visible behavior the PR needs to fix or add.
+
+## Changes
+
+Briefly describe the solution. Include only details needed to understand the
+result. Use a few short bullets if the changes need separate explanations.
+
+## Verification
+
+This is the most important section. Show proof of behavior verified outside
+the code itself, close to the claim it supports.
+
+- Embed screenshots for visible results. Show before and after when comparison
+  makes the fix clearer. Include phone and laptop views where supported.
+- Use short videos for interactions or sequences that a still image cannot prove.
+- Caption each image or video with the action or state checked and its result.
+  Include the device or viewport when it matters.
+- For changes without a visible interface, show observed results such as actual
+  API responses or service behavior. Remove secrets and personal data.
+- State material limits, such as mocked services or browsers not checked.
+
+Passing builds, unit tests, and code checks are required for every PR. Keep
+their commands and passing results out of the description. CI already reports
+them. Verification here must demonstrate the behavior, not repeat CI status.
+
+For documentation changes, link to the rendered document and check its links
+and consistency with the contribution instructions. Do not invent runtime
+verification for a change that has no runtime behavior.
