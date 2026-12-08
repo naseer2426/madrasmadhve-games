@@ -30,8 +30,7 @@ Production disables password auth and the plaintext hooks even if the flag is se
 Existing test accounts created with hashed passwords need to be recreated with
 a different username and email.
 
-Hosted test accounts must verify email ownership through Google before a
-protected email grants admin access. Localhost permits unverified protected
+Hosted test reserves protected admin emails for Google registration. Localhost permits unverified protected
 emails so local admins can be created without Google. Keep participant data out
 of local and test databases.
 

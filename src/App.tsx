@@ -5,6 +5,7 @@ import { SignIn } from './SignIn';
 import { Users } from './Users';
 
 export function App() {
+  const { data: session } = auth.useSession();
   const [profile, setProfile] = useState<User | null>(null);
   const [config, setConfig] = useState<Config | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -32,7 +33,17 @@ export function App() {
       if (!controller.signal.aborted) setError('Could not load your account. Please try again.');
     });
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, session?.session.id]);
+
+  useEffect(() => {
+    const visible = () => { if (document.visibilityState === 'visible') refresh(); };
+    window.addEventListener('focus', visible);
+    document.addEventListener('visibilitychange', visible);
+    return () => {
+      window.removeEventListener('focus', visible);
+      document.removeEventListener('visibilitychange', visible);
+    };
+  }, []);
 
   async function signOut() {
     setBusy(true);

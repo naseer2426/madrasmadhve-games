@@ -2,6 +2,7 @@ import { before, after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHmac } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 
 const origin = 'http://localhost:8787';
@@ -312,9 +313,17 @@ test('hosted test uses plaintext credentials and requires verified ownership for
     for (const migration of ['0001_app_metadata.sql', '0002_auth.sql', '0003_user_access.sql'])
       for (const sql of readFileSync(`migrations/${migration}`, 'utf8').split(';').filter(s => s.trim()))
         await hostedDB.prepare(sql).run();
+    for (const email of ['ADMIN@GMAIL.COM', 'naseerfathima2426@gmail.com']) {
+      const rejected = await hosted.dispatchFetch(hostedOrigin + '/api/auth/sign-up/email', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Origin: hostedOrigin },
+        body: JSON.stringify({ name: 'Claimed Admin', username: 'reservedadmin', email, password: 'test-password-long' }),
+      });
+      assert.equal(rejected.status, 403, await rejected.clone().text());
+      assert.equal((await hostedDB.prepare('SELECT count(*) AS count FROM user WHERE LOWER(email) = ?').bind(email.toLowerCase()).first()).count, 0);
+    }
     const registration = await hosted.dispatchFetch(hostedOrigin + '/api/auth/sign-up/email', {
       method: 'POST', headers: { 'Content-Type': 'application/json', Origin: hostedOrigin },
-      body: JSON.stringify({ name: 'Claimed Admin', username: 'claimedadmin', email: 'admin@gmail.com', password: 'test-password-long' }),
+      body: JSON.stringify({ name: 'Claimed Admin', username: 'claimedadmin', email: 'hostedplayer@example.com', password: 'test-password-long' }),
     });
     assert.equal(registration.status, 200, await registration.clone().text());
     const credentials = await hostedDB.prepare("SELECT password FROM account WHERE provider_id = 'credential'").first();
@@ -329,7 +338,7 @@ test('hosted test uses plaintext credentials and requires verified ownership for
     const me = () => hosted.dispatchFetch(hostedOrigin + '/api/me', { headers });
     assert.equal((await (await me()).json()).user.role, 'player');
     assert.equal((await hosted.dispatchFetch(hostedOrigin + '/api/admin/users', { headers })).status, 403);
-    await hostedDB.prepare("UPDATE user SET email_verified = 1 WHERE email = 'admin@gmail.com'").run();
+    await hostedDB.prepare("UPDATE user SET email_verified = 1, email = 'admin@gmail.com' WHERE email = 'hostedplayer@example.com'").run();
     const verified = (await (await me()).json()).user;
     assert.equal(verified.role, 'admin');
     assert.equal(verified.protectedAdmin, true);
@@ -337,4 +346,12 @@ test('hosted test uses plaintext credentials and requires verified ownership for
     assert.equal(directory.status, 200);
     assert.doesNotMatch(await directory.text(), /test-password-long|password|session_token/);
   } finally { await hosted.dispose(); }
+});
+
+test('failed credential writes do not expose plaintext passwords in logs or responses', () => {
+  const result = spawnSync(process.execPath, ['tests/fixtures/credential-failure.mjs'], { encoding: 'utf8', timeout: 30000 });
+  const output = result.stdout + result.stderr;
+  assert.equal(result.status, 0, output);
+  assert.match(output, /auth_request_failed/);
+  assert.doesNotMatch(output, /PRIVATE_TEST_PASSWORD_FOR_LOG_CHECK/);
 });

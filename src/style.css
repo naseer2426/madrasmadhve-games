@@ -321,3 +321,13 @@ input, select {
   .role-name { grid-column: 1; }
   .user-summary .edit-button { grid-column: 2; grid-row: 1 / 3; }
 }
+
+/* Password forms grow beyond the Google-only viewport layout. */
+@media (max-width: 799px) {
+  .page:has(.with-password) { height: auto; padding: 48px 28px 40px; }
+  .with-password { height: auto; grid-template-rows: auto; }
+  .with-password .introduction { grid-row: auto; }
+  .with-password .artwork-panel { grid-row: auto; align-self: auto; }
+  .with-password .game-artwork { height: auto; max-height: none; }
+  .with-password .sign-in { grid-row: auto; padding: 0 0 8px; }
+}
