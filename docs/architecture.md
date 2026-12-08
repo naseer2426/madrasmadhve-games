@@ -15,7 +15,11 @@ flowchart LR
 
 - Static Assets delivers the built SPA through Cloudflare's network. Frontend
   navigation falls back to `index.html`.
-- The React SPA calls the Worker at `/api/*` on the same origin.
+- The React SPA calls the Worker at `/api/*` on the same origin. React Router
+  handles navigation without document reloads. Account state lives above routes;
+  Users owns directory data, and the editor owns its draft. Background refreshes
+  preserve loaded state for the same authorized identity. See
+  [frontend conventions](frontend.md).
 - Better Auth handles Google sign-in in the Worker. D1 stores users, accounts,
   and sessions. Session cookies identify signed-in requests.
 - D1 stores persistent data. The Worker accesses it through its `DB` binding.

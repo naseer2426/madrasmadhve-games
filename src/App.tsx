@@ -3,7 +3,8 @@ import { ApiError, api, auth, type Config, type User } from './account';
 import { GameArtwork } from './GameArtwork';
 import { SignIn } from './SignIn';
 import { Users } from './Users';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { AdminNav } from './AdminNav';
 
 export function App() {
   const { pathname: path } = useLocation();
@@ -74,10 +75,7 @@ export function App() {
   const directory = admin && path === '/admin/users';
   if (directory) return <Users key={profile.id} currentId={profile.id} refreshAccount={refresh} />;
   return <div className="page">
-    {admin && <nav className="main-nav" aria-label="Main navigation">
-      <Link to="/" aria-current="page">Home</Link>
-      <Link to="/admin/users">Users</Link>
-    </nav>}
+    {admin && <AdminNav className="main-nav" />}
     <main className={'welcome' + (config?.passwordSignIn ? ' with-password' : '')}>
       <div className="introduction">
         <h1 className="wordmark" aria-label="Madras Madhve Games"><span>madras</span><span>madhve</span></h1>
