@@ -1,0 +1,892 @@
+{
+  "url": "https://test.madrasmadhve-games.com",
+  "commit": "f0c66055cc2fe4d581c70aa4078b71a1dbff577a",
+  "workerVersion": "dfde722e-b871-4303-86e6-02399d7446f2",
+  "deployment": "fa1d0aaf-f428-4b05-a98e-b242de3d3571",
+  "verificationDate": "2026-12-08",
+  "deploymentVerification": {
+    "start": {
+      "commit": "f0c66055cc2fe4d581c70aa4078b71a1dbff577a",
+      "workerVersion": "dfde722e-b871-4303-86e6-02399d7446f2",
+      "deployment": "fa1d0aaf-f428-4b05-a98e-b242de3d3571",
+      "trafficPercent": 100
+    },
+    "end": {
+      "commit": "f0c66055cc2fe4d581c70aa4078b71a1dbff577a",
+      "workerVersion": "dfde722e-b871-4303-86e6-02399d7446f2",
+      "deployment": "fa1d0aaf-f428-4b05-a98e-b242de3d3571",
+      "trafficPercent": 100
+    }
+  },
+  "browser": "T3 Preview, Chromium, incognito profile",
+  "viewports": {
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "unit": "CSS pixels"
+    },
+    "laptop": {
+      "width": 1366,
+      "height": 860,
+      "unit": "CSS pixels"
+    }
+  },
+  "fixtureSetup": "Eight accounts registered through the hosted API and one through the hosted registration form. The initial administrator was promoted by a remote test D1 update restricted to its new ID and email. The remaining access changes used the hosted admin API or browser form. The fixtures remain in test.",
+  "artifactPaths": [
+    "docs/screenshots/password-login-desktop.png",
+    "docs/screenshots/password-register-desktop.png",
+    "docs/screenshots/password-register-mobile.png",
+    "docs/screenshots/password-login-mobile.png",
+    "docs/screenshots/users-player-home.png",
+    "docs/screenshots/users-desktop.png",
+    "docs/screenshots/users-edit-desktop.png",
+    "docs/screenshots/users-mobile.png",
+    "docs/screenshots/users-edit-mobile.png",
+    "docs/screenshots/users-stale-mobile.png"
+  ],
+  "artifactDetails": {
+    "docs/screenshots/password-login-desktop.png": "Username sign-in form at the laptop viewport.",
+    "docs/screenshots/password-login-mobile.png": "Username sign-in form at the phone viewport.",
+    "docs/screenshots/password-register-desktop.png": "Registration form at the laptop viewport, scrolled to show the form.",
+    "docs/screenshots/password-register-mobile.png": "Registration form at the phone viewport, scrolled to show the form.",
+    "docs/screenshots/users-desktop.png": "Admin directory filtered to disposable Verification accounts at the laptop viewport.",
+    "docs/screenshots/users-mobile.png": "Admin directory filtered to disposable Verification accounts at the phone viewport.",
+    "docs/screenshots/users-edit-desktop.png": "Access editor for the verification fixture at the laptop viewport.",
+    "docs/screenshots/users-edit-mobile.png": "Access editor for the verification fixture at the phone viewport.",
+    "docs/screenshots/users-stale-mobile.png": "Conflict message and reload action after an HTTP 409 at the phone viewport.",
+    "docs/screenshots/users-player-home.png": "Signed-in player after opening the direct Users route, with no Users navigation."
+  },
+  "limitations": [
+    "Reserved password signup returns 403 for an unregistered protected email and 422 if the email already has an account. Both rejected requests without creating an account or session.",
+    "The shared-session sign-out cleared the first tab before it was reopened. T3 Preview did not emit a native foreground event when reopening it. A separate browser check revoked the live session from the other tab without a client broadcast, confirmed the directory stayed mounted, and dispatched a synthetic focus event to verify that the foreground refresh cleared it.",
+    "Only the hosted test environment and Chromium were exercised. Google sign-in and edits to existing or protected accounts were outside the fixture-based checks.",
+    "The hosted Content Security Policy blocked the Cloudflare analytics beacon. The tested application flows remained usable."
+  ],
+  "findings": [
+    {
+      "title": "Second reserved email returns the duplicate-account response",
+      "expected": "HTTP 403 with the Google registration message.",
+      "observed": "HTTP 422 with USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL. No user or session cookie was issued.",
+      "reproduction": "From an anonymous session, POST /api/auth/sign-up/email with the second supplied reserved address and a fresh username, display name, and valid password. Repeat with another fresh username. Both attempts returned 422.",
+      "resolution": "Expected rejection behavior, confirmed by parent on the same deployed version. No code change required."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "VQE5qv1Qw47PghrE7VHNs5DfdByAl5Oe",
+      "label": "Admin"
+    },
+    {
+      "id": "B3BD648sHwaTbQT1ZjaF2KPjtX6Qwtq0",
+      "label": "Player"
+    },
+    {
+      "id": "cfLnhmxJdSPagKuERHxeq0IlfV7wR1QQ",
+      "label": "Leader"
+    },
+    {
+      "id": "1MKYunu9oeXR9aCxmC72grzNJaRRh2MA",
+      "label": "Temporary Admin"
+    },
+    {
+      "id": "6GykUabqcFWskXiytUh5e4UA15zDGrHZ",
+      "label": "Editor Target"
+    },
+    {
+      "id": "gmTxzxAwlvpfcF4h9K86P7iGqvrps7No",
+      "label": "Search Target"
+    },
+    {
+      "id": "6rS7VcugvUTCoYktxvcFobs03Z9Shot0",
+      "label": "Roster One"
+    },
+    {
+      "id": "gMkJV9W6vKNF5WScw3pGelQhlN1TSaLx",
+      "label": "Roster Two"
+    },
+    {
+      "id": "KXmn2fF7FYccQTuTqTbXAH2C37uIA7zO",
+      "label": "Browser"
+    }
+  ],
+  "checks": [
+    {
+      "name": "Anonymous /api/me",
+      "outcome": "pass",
+      "actual": 401,
+      "expected": 401,
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "Anonymous directory",
+      "outcome": "pass",
+      "actual": 401,
+      "expected": 401,
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "API signup Admin",
+      "outcome": "pass",
+      "actual": 200,
+      "expected": 200,
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "Admin fixture starts as player",
+      "outcome": "pass",
+      "actual": "player",
+      "expected": "player",
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "Remote D1 promotion updates only the new fixture",
+      "outcome": "pass",
+      "actual": 1,
+      "expected": 1,
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "API signup Player",
+      "outcome": "pass",
+      "actual": 200,
+      "expected": 200,
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "API signup Leader",
+      "outcome": "pass",
+      "actual": 200,
+      "expected": 200,
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "API signup Temporary Admin",
+      "outcome": "pass",
+      "actual": 200,
+      "expected": 200,
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "API signup Editor Target",
+      "outcome": "pass",
+      "actual": 200,
+      "expected": 200,
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "API signup Search Target",
+      "outcome": "pass",
+      "actual": 200,
+      "expected": 200,
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "API signup Roster One",
+      "outcome": "pass",
+      "actual": 200,
+      "expected": 200,
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "API signup Roster Two",
+      "outcome": "pass",
+      "actual": 200,
+      "expected": 200,
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "Admin directory",
+      "outcome": "pass",
+      "actual": 200,
+      "expected": 200,
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "Admin directory contains all API fixtures",
+      "outcome": "pass",
+      "actual": true,
+      "expected": true,
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "Admin assigns fixture role and group to Leader",
+      "outcome": "pass",
+      "actual": {
+        "status": 200,
+        "role": "leader",
+        "groups": [
+          "Verification Cedar 00483452"
+        ]
+      },
+      "expected": {
+        "status": 200,
+        "role": "leader",
+        "groups": [
+          "Verification Cedar 00483452"
+        ]
+      },
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "Admin assigns fixture role and group to Temporary Admin",
+      "outcome": "pass",
+      "actual": {
+        "status": 200,
+        "role": "admin",
+        "groups": [
+          "Verification Cedar 00483452"
+        ]
+      },
+      "expected": {
+        "status": 200,
+        "role": "admin",
+        "groups": [
+          "Verification Cedar 00483452"
+        ]
+      },
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "Admin assigns fixture role and group to Search Target",
+      "outcome": "pass",
+      "actual": {
+        "status": 200,
+        "role": "player",
+        "groups": [
+          "Verification Quartz 00483452"
+        ]
+      },
+      "expected": {
+        "status": 200,
+        "role": "player",
+        "groups": [
+          "Verification Quartz 00483452"
+        ]
+      },
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "Admin assigns fixture role and group to Roster One",
+      "outcome": "pass",
+      "actual": {
+        "status": 200,
+        "role": "player",
+        "groups": [
+          "Verification Cedar 00483452"
+        ]
+      },
+      "expected": {
+        "status": 200,
+        "role": "player",
+        "groups": [
+          "Verification Cedar 00483452"
+        ]
+      },
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "Admin assigns fixture role and group to Roster Two",
+      "outcome": "pass",
+      "actual": {
+        "status": 200,
+        "role": "leader",
+        "groups": [
+          "Verification Cedar 00483452"
+        ]
+      },
+      "expected": {
+        "status": 200,
+        "role": "leader",
+        "groups": [
+          "Verification Cedar 00483452"
+        ]
+      },
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "Player directory denial",
+      "outcome": "pass",
+      "actual": 403,
+      "expected": 403,
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "Leader directory denial",
+      "outcome": "pass",
+      "actual": 403,
+      "expected": 403,
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "Temporary admin old session has access before demotion",
+      "outcome": "pass",
+      "actual": 200,
+      "expected": 200,
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "Admin demotes temporary admin through API",
+      "outcome": "pass",
+      "actual": 200,
+      "expected": 200,
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "Immediate directory denial on already authenticated session",
+      "outcome": "pass",
+      "actual": 403,
+      "expected": 403,
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "Same session reads new player role",
+      "outcome": "pass",
+      "actual": "player",
+      "expected": "player",
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "Reserved email 1 password signup rejection",
+      "outcome": "pass",
+      "actual": {
+        "status": 403,
+        "issuedUser": false
+      },
+      "expected": {
+        "status": 403,
+        "issuedUser": false
+      },
+      "repeat": {
+        "status": 403,
+        "reservedGoogleMessage": true,
+        "issuedUser": false,
+        "issuedSessionCookie": false
+      },
+      "via": "hosted API or fixture setup"
+    },
+    {
+      "name": "Reserved email 2 password signup rejection",
+      "outcome": "pass",
+      "actual": {
+        "status": 422,
+        "issuedUser": false
+      },
+      "expected": {
+        "status": [
+          403,
+          422
+        ],
+        "issuedUser": false
+      },
+      "repeat": {
+        "status": 422,
+        "code": "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL",
+        "issuedUser": false,
+        "issuedSessionCookie": false
+      },
+      "via": "hosted API or fixture setup",
+      "originalExpected": {
+        "status": 403,
+        "issuedUser": false
+      },
+      "review": "Both forbidden and existing-account responses reject password registration without creating an account or session. Better Auth checks duplicate emails before its user-creation hook."
+    },
+    {
+      "name": "Laptop password sign-in fits horizontally",
+      "outcome": "pass",
+      "actual": {
+        "width": 1366,
+        "height": 860,
+        "document": 1366,
+        "body": 1366,
+        "dialog": null
+      },
+      "expected": {
+        "width": 1366,
+        "height": 860,
+        "document": 1366,
+        "body": 1366,
+        "dialog": null
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Laptop password registration fits horizontally",
+      "outcome": "pass",
+      "actual": {
+        "width": 1366,
+        "height": 860,
+        "document": 1366,
+        "body": 1366,
+        "dialog": null
+      },
+      "expected": {
+        "width": 1366,
+        "height": 860,
+        "document": 1366,
+        "body": 1366,
+        "dialog": null
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Mobile password registration fits horizontally",
+      "outcome": "pass",
+      "actual": {
+        "width": 390,
+        "height": 844,
+        "document": 390,
+        "body": 390,
+        "dialog": null
+      },
+      "expected": {
+        "width": 390,
+        "height": 844,
+        "document": 390,
+        "body": 390,
+        "dialog": null
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Mobile password sign-in fits horizontally",
+      "outcome": "pass",
+      "actual": {
+        "width": 390,
+        "height": 844,
+        "document": 390,
+        "body": 390,
+        "dialog": null
+      },
+      "expected": {
+        "width": 390,
+        "height": 844,
+        "document": 390,
+        "body": 390,
+        "dialog": null
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Browser registration creates and signs in the new player",
+      "outcome": "pass",
+      "actual": {
+        "submitted": true,
+        "role": "player",
+        "status": 200,
+        "signupStatus": 200
+      },
+      "expected": {
+        "submitted": true,
+        "role": "player",
+        "status": 200,
+        "signupStatus": 200
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Player direct route redirects home and hides Users navigation",
+      "outcome": "pass",
+      "actual": {
+        "path": "/",
+        "nav": false,
+        "directory": false
+      },
+      "expected": {
+        "path": "/",
+        "nav": false,
+        "directory": false
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Browser sign-out clears session",
+      "outcome": "pass",
+      "actual": 401,
+      "expected": 401,
+      "via": "hosted browser"
+    },
+    {
+      "name": "Browser username sign-in rejects incorrect password",
+      "outcome": "pass",
+      "actual": {
+        "status": 401,
+        "alert": true,
+        "me": 401
+      },
+      "expected": {
+        "status": 401,
+        "alert": true,
+        "me": 401
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Browser username sign-in accepts correct password",
+      "outcome": "pass",
+      "actual": {
+        "status": 200,
+        "me": {
+          "status": 200,
+          "same": true
+        }
+      },
+      "expected": {
+        "status": 200,
+        "me": {
+          "status": 200,
+          "same": true
+        }
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Browser session survives full navigation to the same URL",
+      "outcome": "pass",
+      "actual": {
+        "status": 200,
+        "same": true
+      },
+      "expected": {
+        "status": 200,
+        "same": true
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Leader direct route redirects home and hides Users navigation",
+      "outcome": "pass",
+      "actual": {
+        "path": "/",
+        "nav": false,
+        "directory": false
+      },
+      "expected": {
+        "path": "/",
+        "nav": false,
+        "directory": false
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Leader browser session is refused by directory API",
+      "outcome": "pass",
+      "actual": 403,
+      "expected": 403,
+      "via": "hosted browser"
+    },
+    {
+      "name": "Admin sees Users navigation and opens the hosted directory",
+      "outcome": "pass",
+      "actual": {
+        "path": "/admin/users",
+        "heading": "Users",
+        "search": true
+      },
+      "expected": {
+        "path": "/admin/users",
+        "heading": "Users",
+        "search": true
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Directory search by name",
+      "outcome": "pass",
+      "actual": [
+        "Verification Search Target 00483452"
+      ],
+      "expected": [
+        "Verification Search Target 00483452"
+      ],
+      "via": "hosted browser"
+    },
+    {
+      "name": "Directory search by email",
+      "outcome": "pass",
+      "actual": [
+        "Verification Search Target 00483452"
+      ],
+      "expected": [
+        "Verification Search Target 00483452"
+      ],
+      "via": "hosted browser"
+    },
+    {
+      "name": "Directory search by username",
+      "outcome": "pass",
+      "actual": [
+        "Verification Search Target 00483452"
+      ],
+      "expected": [
+        "Verification Search Target 00483452"
+      ],
+      "via": "hosted browser"
+    },
+    {
+      "name": "Directory search by group",
+      "outcome": "pass",
+      "actual": [
+        "Verification Search Target 00483452"
+      ],
+      "expected": [
+        "Verification Search Target 00483452"
+      ],
+      "via": "hosted browser"
+    },
+    {
+      "name": "Directory role filter shows leaders and excludes other roles",
+      "outcome": "pass",
+      "actual": {
+        "count": 2,
+        "all": true,
+        "target": true
+      },
+      "expected": {
+        "count": 2,
+        "all": true,
+        "target": true
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Laptop directory fits horizontally",
+      "outcome": "pass",
+      "actual": {
+        "width": 1366,
+        "height": 860,
+        "document": 1366,
+        "body": 1366,
+        "dialog": null
+      },
+      "expected": {
+        "width": 1366,
+        "height": 860,
+        "document": 1366,
+        "body": 1366,
+        "dialog": null
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Laptop access editor fits horizontally",
+      "outcome": "pass",
+      "actual": {
+        "width": 1366,
+        "height": 860,
+        "document": 1366,
+        "body": 1366,
+        "dialogFits": true
+      },
+      "expected": {
+        "width": 1366,
+        "height": 860,
+        "document": 1366,
+        "body": 1366,
+        "dialogFits": true
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Mobile directory fits horizontally",
+      "outcome": "pass",
+      "actual": {
+        "width": 390,
+        "height": 844,
+        "document": 390,
+        "body": 390,
+        "dialog": null
+      },
+      "expected": {
+        "width": 390,
+        "height": 844,
+        "document": 390,
+        "body": 390,
+        "dialog": null
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Mobile access editor fits horizontally",
+      "outcome": "pass",
+      "actual": {
+        "width": 390,
+        "height": 844,
+        "document": 390,
+        "body": 390,
+        "dialogFits": true
+      },
+      "expected": {
+        "width": 390,
+        "height": 844,
+        "document": 390,
+        "body": 390,
+        "dialogFits": true
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Mobile save removes the row under the Player filter and focuses the role filter",
+      "outcome": "pass",
+      "actual": {
+        "status": 200,
+        "removed": true,
+        "focused": "Filter by role",
+        "confirmation": true
+      },
+      "expected": {
+        "status": 200,
+        "removed": true,
+        "focused": "Filter by role",
+        "confirmation": true
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Role and group survive browser reload",
+      "outcome": "pass",
+      "actual": {
+        "role": "Leader",
+        "group": "Verification Orchid 00483452"
+      },
+      "expected": {
+        "role": "Leader",
+        "group": "Verification Orchid 00483452"
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "A separate live API save updates the open editor target",
+      "outcome": "pass",
+      "actual": {
+        "status": 200
+      },
+      "expected": {
+        "status": 200
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Stale save returns conflict and offers reload",
+      "outcome": "pass",
+      "actual": {
+        "status": 409,
+        "alert": true,
+        "reload": true
+      },
+      "expected": {
+        "status": 409,
+        "alert": true,
+        "reload": true
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Stale editor reload shows the concurrent role and group",
+      "outcome": "pass",
+      "actual": {
+        "role": "leader",
+        "group": "Remove Verification Concurrent 00483452"
+      },
+      "expected": {
+        "role": "leader",
+        "group": "Remove Verification Concurrent 00483452"
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Save succeeds after reloading stale details",
+      "outcome": "pass",
+      "actual": {
+        "status": 200,
+        "saved": true
+      },
+      "expected": {
+        "status": 200,
+        "saved": true
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Two browser tabs share the same signed-in admin session",
+      "outcome": "pass",
+      "actual": {
+        "directory": true,
+        "status": 200,
+        "expectedFixture": true
+      },
+      "expected": {
+        "directory": true,
+        "status": 200,
+        "expectedFixture": true
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Cross-tab sign-out clears the directory when returning to the first tab",
+      "outcome": "pass",
+      "actual": {
+        "signoutStatus": 200,
+        "cleared": true,
+        "rows": 0,
+        "api": 401
+      },
+      "expected": {
+        "signoutStatus": 200,
+        "cleared": true,
+        "rows": 0,
+        "api": 401
+      },
+      "via": "hosted browser"
+    },
+    {
+      "name": "Foreground refresh clears a directory after another tab revokes the session without a client broadcast",
+      "outcome": "pass",
+      "actual": {
+        "apiSignout": 200,
+        "before": {
+          "directory": true,
+          "visible": "visible"
+        },
+        "cleared": true,
+        "rows": 0
+      },
+      "expected": {
+        "apiSignout": 200,
+        "before": {
+          "directory": true,
+          "visible": "visible"
+        },
+        "cleared": true,
+        "rows": 0
+      },
+      "via": "hosted browser"
+    }
+  ],
+  "summary": {
+    "pass": 58,
+    "fail": 0
+  },
+  "originalSummary": {
+    "pass": 57,
+    "fail": 1
+  },
+  "parentReview": {
+    "reason": "Corrected an overly strict status-code assertion after reviewing Better Auth duplicate-email handling and repeating both requests on the deployed test version.",
+    "reservedEmailRechecks": [
+      {
+        "address": 1,
+        "status": 403,
+        "issuedUser": false,
+        "issuedSessionCookie": false
+      },
+      {
+        "address": 2,
+        "status": 422,
+        "code": "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL",
+        "issuedUser": false,
+        "issuedSessionCookie": false
+      }
+    ]
+  }
+}
