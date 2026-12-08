@@ -1,0 +1,844 @@
+{
+  "url": "https://test.madrasmadhve-games.com",
+  "commit": "dd44516dd3b420f9f3e492fc945ca041eca753e6",
+  "workerVersion": "081d6b6c-ab18-482f-851b-84a27d65b994",
+  "deployment": "c0978924-379a-4aa9-8e9d-a3a6e55bf51c",
+  "verificationDate": "2026-12-08",
+  "deploymentVerification": {
+    "start": {
+      "deployment": "c0978924-379a-4aa9-8e9d-a3a6e55bf51c",
+      "workerVersion": "081d6b6c-ab18-482f-851b-84a27d65b994",
+      "commit": "dd44516dd3b420f9f3e492fc945ca041eca753e6",
+      "trafficPercent": 100
+    },
+    "end": {
+      "deployment": "c0978924-379a-4aa9-8e9d-a3a6e55bf51c",
+      "workerVersion": "081d6b6c-ab18-482f-851b-84a27d65b994",
+      "commit": "dd44516dd3b420f9f3e492fc945ca041eca753e6",
+      "trafficPercent": 100
+    }
+  },
+  "browser": "T3 Preview, Chromium, incognito profile. Both tabs opened for verification were closed.",
+  "viewportsCssPixels": {
+    "narrowPhone": [
+      320,
+      640
+    ],
+    "phone": [
+      390,
+      844
+    ],
+    "laptop": [
+      1366,
+      860
+    ]
+  },
+  "fixtureSetup": {
+    "prefix": "Verification Frontend d1a43f2f",
+    "accountsCreated": 5,
+    "method": "Four disposable accounts used hosted signup APIs and one used the hosted registration form. The primary administrator promotion used one remote test D1 update restricted to the new ID and dummy email. An independent fixture administrator was promoted through the hosted API and used a separate hosted session to demote the primary administrator.",
+    "cleanup": "Both disposable administrator roles were reset to Player. The five fixture accounts remain in test. Browser and temporary shell credentials were cleared.",
+    "proof": {
+      "independentFixture": {
+        "roleReset": 200,
+        "role": "player",
+        "signOut": 200
+      },
+      "browser": {
+        "meStatus": 401,
+        "credentialsCleared": true
+      }
+    }
+  },
+  "loginPixelComparison": {
+    "baselineCommit": "72d499e",
+    "method": "Pillow compared decoded RGB pixels from the supplied hosted baselines and new T3 Preview snapshots. Both new captures preceded fixture sign-in. Fields were empty, fonts had loaded, and vertical scroll was zero.",
+    "mobile": {
+      "viewportCssPixels": [
+        390,
+        844
+      ],
+      "devicePixelRatio": 2,
+      "beforeDimensions": [
+        780,
+        1688
+      ],
+      "afterDimensions": [
+        780,
+        1688
+      ],
+      "differingPixels": 0,
+      "differenceBounds": null,
+      "paths": [
+        "docs/screenshots/login-before-mobile.png",
+        "docs/screenshots/login-after-mobile.png"
+      ]
+    },
+    "laptop": {
+      "viewportCssPixels": [
+        1366,
+        860
+      ],
+      "devicePixelRatio": 2,
+      "beforeDimensions": [
+        1280,
+        806
+      ],
+      "afterDimensions": [
+        1280,
+        806
+      ],
+      "differingPixels": 0,
+      "differenceBounds": null,
+      "paths": [
+        "docs/screenshots/login-before-desktop.png",
+        "docs/screenshots/login-after-desktop.png"
+      ]
+    }
+  },
+  "methods": {
+    "hostedTraffic": "The browser and fixture requests used the hosted test app. No API response bodies or identities were replaced.",
+    "documentNavigation": "A window marker, document reference, performance time origin, navigation timing entry count, pagehide, beforeunload and popstate distinguished same-document history from a document load. MutationObserver records and animation frames sampled loading and detachments. The loading counters count observations, which can include consecutive samples of the same status node.",
+    "delayedAccountResponse": "A browser fetch wrapper held delivery of the real /api/me response for 700 ms after fetch resolved. Synthetic focus and visibilitychange events exercised the refresh listeners. The wrapper returned the original response.",
+    "directoryReloadFault": "A browser fetch wrapper started one real directory GET and aborted it immediately with AbortController. Retry used the live endpoint without fault injection. No live outage was claimed.",
+    "sourceInspection": "Inspection of the deployed commit confirmed BrowserRouter, shared AdminNav links, and the shared Button, Input, Label, Badge and NativeSelect imports. The commit scopes Tailwind utilities to .admin-ui and omits Preflight. This source inspection supplements the hosted evidence."
+  },
+  "artifactPaths": [
+    "docs/screenshots/users-desktop.png",
+    "docs/screenshots/users-edit-desktop.png",
+    "docs/screenshots/users-mobile.png",
+    "docs/screenshots/users-edit-mobile.png",
+    "docs/screenshots/users-refresh-mobile.png",
+    "docs/screenshots/users-frontend-stale-mobile.png",
+    "docs/screenshots/users-reload-error-mobile.png",
+    "docs/screenshots/login-before-mobile.png",
+    "docs/screenshots/login-after-mobile.png",
+    "docs/screenshots/login-before-desktop.png",
+    "docs/screenshots/login-after-desktop.png"
+  ],
+  "artifactDetails": {
+    "docs/screenshots/users-desktop.png": "Hosted Users directory filtered to four disposable fixtures at 1366 × 860 CSS pixels.",
+    "docs/screenshots/users-edit-desktop.png": "Hosted native Edit access dialog for the long fixture at 1366 × 860 CSS pixels.",
+    "docs/screenshots/users-mobile.png": "Hosted Users directory filtered to four disposable fixtures at 390 × 844 CSS pixels.",
+    "docs/screenshots/users-edit-mobile.png": "Hosted native Edit access dialog for the long fixture at 390 × 844 CSS pixels.",
+    "docs/screenshots/users-refresh-mobile.png": "Hosted 320 × 640 native editor during an injected 700 ms hold on the real account response. The selected role and unsaved group remain visible.",
+    "docs/screenshots/users-frontend-stale-mobile.png": "Hosted 390 × 844 editor after a real 409 from a concurrent fixture update.",
+    "docs/screenshots/users-reload-error-mobile.png": "Hosted 390 × 844 Users directory retains the two filtered rows after an injected network abort.",
+    "docs/screenshots/login-before-mobile.png": "Hosted login baseline on commit 72d499e at the phone viewport.",
+    "docs/screenshots/login-after-mobile.png": "Hosted login at the verified commit, pixel-identical to the phone baseline.",
+    "docs/screenshots/login-before-desktop.png": "Hosted login baseline on commit 72d499e at the laptop viewport.",
+    "docs/screenshots/login-after-desktop.png": "Hosted login at the verified commit, pixel-identical to the laptop baseline."
+  },
+  "limitations": [
+    "The second T3 Preview incognito tab had a separate cookie store. Cross-tab client sign-out synchronization was not exercised. The hosted sign-out, server-side revocation and separate-session demotion checks completed.",
+    "Focus and visibility refresh checks used synthetic events in a visible Chromium tab. Layout checks used CSS viewport sizes in Chromium.",
+    "Google sign-in and changes to existing accounts were outside the fixture-based checks.",
+    "The laptop captures use T3 Preview's 1280 × 806 PNG output for a 1366 × 860 CSS viewport. Both laptop login captures have the same dimensions."
+  ],
+  "findings": [],
+  "checks": [
+    {
+      "name": "Anonymous username draft survives delayed account refresh on focus and visibilitychange",
+      "outcome": "pass",
+      "observed": {
+        "visibility": "visible",
+        "states": [
+          {
+            "event": "focus",
+            "during": {
+              "sameForm": true,
+              "sameInput": true,
+              "draft": "draft-verification",
+              "focused": true
+            },
+            "after": {
+              "sameForm": true,
+              "sameInput": true,
+              "draft": "draft-verification",
+              "focused": true
+            },
+            "response": 401,
+            "heldMilliseconds": 703
+          },
+          {
+            "event": "visibilitychange",
+            "during": {
+              "sameForm": true,
+              "sameInput": true,
+              "draft": "draft-verification",
+              "focused": true
+            },
+            "after": {
+              "sameForm": true,
+              "sameInput": true,
+              "draft": "draft-verification",
+              "focused": true
+            },
+            "response": 401,
+            "heldMilliseconds": 700
+          }
+        ],
+        "mutations": {
+          "loadingAccount": 0,
+          "loadingDirectory": 0,
+          "detached": [
+            false,
+            false,
+            false
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create fresh disposable test accounts through hosted signup API",
+      "outcome": "pass",
+      "observed": {
+        "prefix": "Verification Frontend d1a43f2f",
+        "accounts": {
+          "admin": 200,
+          "leader": 200,
+          "target": 200
+        }
+      }
+    },
+    {
+      "name": "Remote test D1 promotion restricted to the new admin ID and email",
+      "outcome": "pass",
+      "observed": {
+        "changes": 1,
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "Hosted registration form creates a signed-in participant",
+      "outcome": "pass",
+      "observed": {
+        "signupStatuses": [
+          200,
+          200,
+          200,
+          200
+        ],
+        "role": "player"
+      }
+    },
+    {
+      "name": "Wrong password is rejected and correct password signs in",
+      "outcome": "pass",
+      "observed": {
+        "wrong": {
+          "statuses": [
+            401
+          ],
+          "alert": "Invalid username or password",
+          "me": 401
+        },
+        "correct": {
+          "statuses": [
+            401,
+            200
+          ],
+          "role": "player",
+          "samePlayer": true
+        }
+      }
+    },
+    {
+      "name": "Participant Home omits Users and the directory API returns 403",
+      "outcome": "pass",
+      "observed": {
+        "usersLink": false,
+        "directoryStatus": 403
+      }
+    },
+    {
+      "name": "Participant session persists on a new document and direct Users redirects to Home",
+      "outcome": "pass",
+      "observed": {
+        "path": "/",
+        "identityMatches": true,
+        "usersLink": false,
+        "directoryVisible": false,
+        "navigationType": "navigate",
+        "role": "player"
+      }
+    },
+    {
+      "name": "New admin signs in on hosted test",
+      "outcome": "pass",
+      "observed": {
+        "status": 200,
+        "role": "admin"
+      }
+    },
+    {
+      "name": "Populate long fixture and assign a separate leader through hosted API",
+      "outcome": "pass",
+      "observed": {
+        "target": 200,
+        "leader": 200,
+        "groupLengths": [
+          45,
+          45,
+          47,
+          46
+        ],
+        "targetNameLength": 115,
+        "targetEmailLength": 65
+      }
+    },
+    {
+      "name": "Home and Users links plus browser history stay in the same document",
+      "outcome": "pass",
+      "observed": {
+        "initialNavigationEntries": 1,
+        "finalNavigationEntries": 1,
+        "lifecycle": {
+          "pagehide": 0,
+          "beforeunload": 0,
+          "popstate": 2
+        },
+        "states": [
+          {
+            "path": "/admin/users",
+            "sameDocument": true,
+            "navigationEntries": 1,
+            "activeLink": "Users"
+          },
+          {
+            "path": "/",
+            "sameDocument": true,
+            "navigationEntries": 1,
+            "activeLink": "Home"
+          },
+          {
+            "path": "/admin/users",
+            "sameDocument": true,
+            "navigationEntries": 1,
+            "activeLink": "Users"
+          },
+          {
+            "path": "/",
+            "sameDocument": true,
+            "navigationEntries": 1,
+            "activeLink": "Home"
+          },
+          {
+            "path": "/admin/users",
+            "sameDocument": true,
+            "navigationEntries": 1,
+            "activeLink": "Users"
+          },
+          {
+            "path": "/",
+            "sameDocument": true,
+            "navigationEntries": 1,
+            "activeLink": "Home"
+          },
+          {
+            "path": "/admin/users",
+            "sameDocument": true,
+            "navigationEntries": 1,
+            "activeLink": "Users"
+          },
+          {
+            "path": "/",
+            "sameDocument": true,
+            "navigationEntries": 1,
+            "activeLink": "Home"
+          },
+          {
+            "path": "/admin/users",
+            "sameDocument": true,
+            "navigationEntries": 1,
+            "activeLink": "Users"
+          }
+        ],
+        "mutations": {
+          "loadingAccount": 0,
+          "loadingDirectory": 23,
+          "detached": []
+        }
+      }
+    },
+    {
+      "name": "Directory handles no matches and can be filtered to four disposable fixtures",
+      "outcome": "pass",
+      "observed": {
+        "empty": true,
+        "fixtureRows": 4,
+        "fixtureOnly": true
+      }
+    },
+    {
+      "name": "Long fixture fits the desktop directory and Save is reachable in the editor",
+      "outcome": "pass",
+      "observed": {
+        "viewport": [
+          1366,
+          860
+        ],
+        "directory": {
+          "documentWidth": 1366,
+          "bodyWidth": 1366,
+          "directoryWidth": 1366
+        },
+        "editor": {
+          "documentWidth": 1366,
+          "bodyWidth": 1366,
+          "dialog": {
+            "left": 453,
+            "right": 913,
+            "clientWidth": 460,
+            "scrollWidth": 460
+          },
+          "saveReachable": true
+        }
+      }
+    },
+    {
+      "name": "Shared interactive controls meet 44 × 44 CSS pixels at desktop",
+      "outcome": "pass",
+      "observed": {
+        "measured": 16,
+        "tooSmall": []
+      }
+    },
+    {
+      "name": "Long fixture fits the mobile directory and Save is reachable in the editor",
+      "outcome": "pass",
+      "observed": {
+        "viewport": [
+          390,
+          844
+        ],
+        "directory": {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "directoryWidth": 390
+        },
+        "editor": {
+          "documentWidth": 390,
+          "bodyWidth": 390,
+          "dialog": {
+            "left": 0,
+            "right": 390,
+            "clientWidth": 390,
+            "scrollWidth": 390
+          },
+          "saveReachable": true
+        }
+      }
+    },
+    {
+      "name": "Shared interactive controls meet 44 × 44 CSS pixels at mobile",
+      "outcome": "pass",
+      "observed": {
+        "measured": 16,
+        "tooSmall": []
+      }
+    },
+    {
+      "name": "Long fixture fits the narrow directory and Save is reachable in the editor",
+      "outcome": "pass",
+      "observed": {
+        "viewport": [
+          320,
+          640
+        ],
+        "directory": {
+          "documentWidth": 320,
+          "bodyWidth": 320,
+          "directoryWidth": 320
+        },
+        "editor": {
+          "documentWidth": 320,
+          "bodyWidth": 320,
+          "dialog": {
+            "left": 0,
+            "right": 320,
+            "clientWidth": 320,
+            "scrollWidth": 320
+          },
+          "saveReachable": false
+        },
+        "saveReachable": true,
+        "saveReachabilityDetail": "At 320 × 640 CSS pixels, scrollIntoView left 0.008 px of the button past the viewport. Scrolling the dialog to the bottom exposed the full button and hit testing reached Save."
+      }
+    },
+    {
+      "name": "Shared interactive controls meet 44 × 44 CSS pixels at narrow",
+      "outcome": "pass",
+      "observed": {
+        "measured": 16,
+        "tooSmall": []
+      }
+    },
+    {
+      "name": "Narrow editor scrolls to fully expose the 48 px Save button",
+      "outcome": "pass",
+      "observed": {
+        "nearest": {
+          "btn": {
+            "top": 592.0078125,
+            "bottom": 640.0078125,
+            "left": 167,
+            "right": 304,
+            "width": 137,
+            "height": 48
+          },
+          "dlg": {
+            "top": 32,
+            "bottom": 640,
+            "left": 0,
+            "right": 320,
+            "width": 320,
+            "height": 608
+          },
+          "footer": {
+            "top": 575.0078125,
+            "bottom": 656.0078125,
+            "left": 0,
+            "right": 320,
+            "width": 320,
+            "height": 81
+          },
+          "hit": {
+            "tag": "BUTTON",
+            "matches": true,
+            "inBtn": true,
+            "label": "Save changes"
+          },
+          "dialogScroll": {
+            "top": 138,
+            "height": 762,
+            "client": 608
+          },
+          "pageScroll": 527,
+          "visualViewport": {
+            "width": 320,
+            "height": 640,
+            "offsetTop": 0
+          },
+          "overflow": "auto"
+        },
+        "atBottom": {
+          "btn": {
+            "top": 576.0078125,
+            "bottom": 624.0078125,
+            "left": 167,
+            "right": 304,
+            "width": 137,
+            "height": 48
+          },
+          "dlg": {
+            "top": 32,
+            "bottom": 640,
+            "left": 0,
+            "right": 320,
+            "width": 320,
+            "height": 608
+          },
+          "footer": {
+            "top": 559.0078125,
+            "bottom": 640.0078125,
+            "left": 0,
+            "right": 320,
+            "width": 320,
+            "height": 81
+          },
+          "hit": {
+            "tag": "BUTTON",
+            "matches": true,
+            "inBtn": true,
+            "label": "Save changes"
+          },
+          "dialogScroll": {
+            "top": 154,
+            "height": 762,
+            "client": 608
+          },
+          "pageScroll": 527,
+          "visualViewport": {
+            "width": 320,
+            "height": 640,
+            "offsetTop": 0
+          },
+          "overflow": "auto"
+        }
+      }
+    },
+    {
+      "name": "Admin refresh preserves search, role filter, rows, editor node, draft, selected role and focus",
+      "outcome": "pass",
+      "observed": {
+        "during": {
+          "sameNodes": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "search": "Verification Frontend d1a43f2f",
+          "filter": "player",
+          "dialogOpen": true,
+          "role": "leader",
+          "unsavedGroup": "Verification unsaved group draft",
+          "focused": true,
+          "fixtureRows": 2
+        },
+        "after": {
+          "sameNodes": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "search": "Verification Frontend d1a43f2f",
+          "filter": "player",
+          "dialogOpen": true,
+          "role": "leader",
+          "unsavedGroup": "Verification unsaved group draft",
+          "focused": true,
+          "fixtureRows": 2
+        },
+        "mutations": {
+          "loadingAccount": 0,
+          "loadingDirectory": 0,
+          "detached": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "meStatus": 200,
+        "heldMilliseconds": 700,
+        "listRequests": 0
+      }
+    },
+    {
+      "name": "Keyboard Tab gives the shared dialog control a visible focus indicator",
+      "outcome": "pass",
+      "observed": {
+        "tag": "BUTTON",
+        "accessibleLabel": "Add",
+        "focusVisible": true,
+        "outline": "rgb(50, 54, 78) none 3px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.43234 -0.0258066 -0.117509 / 0.0875752) 0px 0px 0px 0.525451px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      }
+    },
+    {
+      "name": "Clicking Save at 320 px persists role and groups and focuses the filter when the row leaves",
+      "outcome": "pass",
+      "observed": {
+        "patchStatus": 200,
+        "role": "leader",
+        "groups": [
+          "oneUnbrokenVerificationGroup00000000000000000",
+          "twoUnbrokenVerificationGroup11111111111111111",
+          "threeUnbrokenVerificationGroup22222222222222222",
+          "fourUnbrokenVerificationGroup33333333333333333",
+          "Verification unsaved group draft"
+        ],
+        "rows": 1,
+        "fixtureRemoved": true,
+        "focused": "Filter by role",
+        "confirmation": true
+      }
+    },
+    {
+      "name": "Concurrent hosted update causes a stale editor save to return 409",
+      "outcome": "pass",
+      "observed": {
+        "concurrent": 200,
+        "staleSave": 409,
+        "message": "This user changed since you opened the editor. Reload before saving.",
+        "reloadAvailable": true,
+        "disabledEditor": true
+      }
+    },
+    {
+      "name": "Aborting one real directory reload retains existing rows and offers retry",
+      "outcome": "pass",
+      "observed": {
+        "retained": {
+          "sameRows": true,
+          "count": 2,
+          "search": "Verification Frontend d1a43f2f",
+          "filter": "leader",
+          "error": "Could not load users. Reload users",
+          "dialogClosed": true
+        },
+        "injected": {
+          "path": "/api/admin/users",
+          "method": "GET",
+          "state": "rejected",
+          "injectedAbort": true,
+          "error": "AbortError"
+        },
+        "mutations": {
+          "loadingAccount": 0,
+          "loadingDirectory": 0,
+          "detached": [
+            false,
+            false,
+            false,
+            false
+          ]
+        }
+      }
+    },
+    {
+      "name": "Retry reloads current hosted data and a new edit saves against the new version",
+      "outcome": "pass",
+      "observed": {
+        "listStatus": 200,
+        "saveStatus": 200,
+        "currentRole": "leader",
+        "loadedConcurrent": true,
+        "staleDiscarded": true,
+        "visibleRows": 2
+      }
+    },
+    {
+      "name": "Leader cannot see Users, direct entry returns Home, and the directory API returns 403",
+      "outcome": "pass",
+      "observed": {
+        "loginStatus": 200,
+        "usersLink": false,
+        "path": "/",
+        "visibleDirectory": false,
+        "directoryStatus": 403
+      }
+    },
+    {
+      "name": "Revoked session gets a real 401 and immediately clears directory rows and the open editor",
+      "outcome": "pass",
+      "observed": {
+        "revoke": 200,
+        "prior": {
+          "rows": 4,
+          "open": true
+        },
+        "save": 401,
+        "whileHeld": {
+          "rows": 0,
+          "editor": false,
+          "directory": false,
+          "alert": "Your session has ended. Sign in again. Reload users"
+        },
+        "me": 401,
+        "after": {
+          "login": true,
+          "rows": 0,
+          "editor": false,
+          "adminLink": false,
+          "directoryStatus": 401
+        }
+      }
+    },
+    {
+      "name": "Admin sign-out removes admin navigation and invalidates directory access",
+      "outcome": "pass",
+      "observed": {
+        "form": true,
+        "adminLink": false,
+        "directoryStatus": 401,
+        "path": "/"
+      }
+    },
+    {
+      "name": "Independent admin demotion causes a real 403, clears protected rows and closes the editor",
+      "outcome": "pass",
+      "observed": {
+        "independent": {
+          "independentLogin": 200,
+          "demotion": 200,
+          "role": "player",
+          "independentSignOut": 200
+        },
+        "prior": {
+          "rows": 5,
+          "dialog": true
+        },
+        "save": 403,
+        "during": {
+          "rows": 0,
+          "editor": false,
+          "directory": false,
+          "alert": "You need admin access to make this change. Reload users"
+        },
+        "meStatus": 200,
+        "after": {
+          "path": "/",
+          "role": "player",
+          "rows": 0,
+          "editor": false,
+          "adminLink": false,
+          "directoryStatus": 403
+        }
+      }
+    },
+    {
+      "name": "Wrangler matched the expected deployment, Worker version and commit at start and end",
+      "outcome": "pass",
+      "observed": {
+        "start": {
+          "deployment": "c0978924-379a-4aa9-8e9d-a3a6e55bf51c",
+          "workerVersion": "081d6b6c-ab18-482f-851b-84a27d65b994",
+          "commit": "dd44516dd3b420f9f3e492fc945ca041eca753e6",
+          "trafficPercent": 100
+        },
+        "end": {
+          "deployment": "c0978924-379a-4aa9-8e9d-a3a6e55bf51c",
+          "workerVersion": "081d6b6c-ab18-482f-851b-84a27d65b994",
+          "commit": "dd44516dd3b420f9f3e492fc945ca041eca753e6",
+          "trafficPercent": 100
+        }
+      }
+    },
+    {
+      "name": "Approved login pixels match at the phone viewport",
+      "outcome": "pass",
+      "observed": {
+        "beforeDimensions": [
+          780,
+          1688
+        ],
+        "afterDimensions": [
+          780,
+          1688
+        ],
+        "differingPixels": 0,
+        "differenceBounds": null
+      }
+    },
+    {
+      "name": "Approved login pixels match at the laptop viewport",
+      "outcome": "pass",
+      "observed": {
+        "beforeDimensions": [
+          1280,
+          806
+        ],
+        "afterDimensions": [
+          1280,
+          806
+        ],
+        "differingPixels": 0,
+        "differenceBounds": null
+      }
+    }
+  ],
+  "summary": {
+    "pass": 31,
+    "fail": 0
+  }
+}
