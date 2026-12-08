@@ -43,7 +43,13 @@ export default {
       if (!passwordEnabled(env) && ['/api/auth/sign-up/email', '/api/auth/sign-in/email', '/api/auth/sign-in/username'].includes(url.pathname)) {
         return Response.json({ message: 'Password sign-in is disabled.' }, { status: 403 });
       }
-      return createAuth(env).handler(request);
+      try {
+        return await createAuth(env).handler(request);
+      } catch {
+        // Drizzle errors can contain plaintext test credentials in bound values.
+        console.error({ event: 'auth_request_failed' });
+        return Response.json({ message: 'Authentication is temporarily unavailable.' }, { status: 503 });
+      }
     }
     if (url.pathname === '/api/me' || url.pathname.startsWith('/api/admin/')) {
       if (!authEnabled(env)) return Response.json({ message: 'Sign in to continue.' }, { status: 401 });

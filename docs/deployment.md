@@ -26,12 +26,20 @@ npm exec -- wrangler deployments status --env test --json
 npm exec -- wrangler versions view <version-id> --env test --json
 ```
 
-The installed Wrangler has no deployment-wait command. Recheck status until the
-expected version is active; use Cloudflare Builds history to match the version
-to the pushed commit and inspect build logs. A successful push, a green GitHub
-check, or an older deployment responding to `/api/health` does not prove the new
-version is deployed. If another contributor pushes `test`, account for that
-newer deployment rather than assuming the app still runs your original version.
+Cloudflare Builds tags each Worker version with its Git commit. After pushing,
+start the deployment waiter with the pushed test commit:
+
+```sh
+npm run wait:deploy:test -- <test-commit>
+```
+
+The script checks that commit's Cloudflare build result through GitHub and uses
+Wrangler to confirm all active versions have the matching commit tag. It waits
+without an agent or cron polling. It exits successfully when that version is
+active, or fails on a failed build, repeated lookup errors, or a 30-minute timeout.
+The final output includes the tested commit, deployment ID, and Worker versions.
+An older healthy deployment cannot satisfy the wait. A newer shared-test
+version also cannot silently satisfy a wait for a different commit.
 
 Have a subagent verify the deployed app. Record the commit, active Worker version,
 URL, results, and UI screenshots. Confirm the version again after verification.

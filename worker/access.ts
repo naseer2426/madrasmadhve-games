@@ -1,7 +1,6 @@
-import { createAuth, type AuthEnv } from './auth';
+import { adminEmails, localTest, createAuth, type AuthEnv } from './auth';
 
 export const roles = ['admin', 'leader', 'player'] as const;
-const adminEmails = new Set(['naseerfathima2426@gmail.com', 'admin@gmail.com']);
 type UserRow = {
   id: string; name: string; email: string; image: string | null;
   username: string | null; role: string; groups: string; created_at: number;
@@ -9,7 +8,7 @@ type UserRow = {
 };
 function publicUser(user: UserRow, env: AuthEnv) {
   // Local test accounts can bootstrap an admin without Google or an email service.
-  const local = env.ENVIRONMENT === 'test' && ['localhost', '127.0.0.1', '[::1]'].includes(new URL(env.APP_URL).hostname);
+  const local = localTest(env);
   const protectedAdmin = adminEmails.has(user.email.toLowerCase()) && (Boolean(user.email_verified) || local);
   return {
     id: user.id, name: user.name, email: user.email, image: user.image,
@@ -63,8 +62,18 @@ export async function accessApi(request: Request, env: AuthEnv) {
   if (publicUser(target, env).protectedAdmin && role !== 'admin')
     return json({ message: 'This account always has the admin role.' }, 400);
   const normalizedGroups = [...new Set((groups as string[]).map((group) => group.trim()))];
-  const result = await env.DB.prepare('UPDATE user SET role = ?, groups = ?, updated_at = ?, access_version = access_version + 1 WHERE id = ? AND access_version = ?')
-    .bind(role, JSON.stringify(normalizedGroups), Date.now(), id, version).run();
-  if (!result.meta.changes) return json({ message: 'This user changed since you opened the editor. Reload before saving.' }, 409);
+  // Check the actor's access in the write itself, including concurrent demotion/sign-out.
+  const authorized = `EXISTS (SELECT 1 FROM user actor JOIN session s ON s.user_id = actor.id
+    WHERE actor.id = ? AND s.id = ? AND s.expires_at > ? AND
+    (actor.role = 'admin' OR (LOWER(actor.email) IN (?, ?) AND (actor.email_verified = 1 OR ?))))`;
+  const actor = [current.id, session.session.id, Date.now(), ...adminEmails, localTest(env) ? 1 : 0];
+  const result = await env.DB.prepare(`UPDATE user SET role = ?, groups = ?, updated_at = ?,
+    access_version = access_version + 1 WHERE id = ? AND access_version = ? AND ${authorized}`)
+    .bind(role, JSON.stringify(normalizedGroups), Date.now(), id, version, ...actor).run();
+  if (!result.meta.changes) {
+    const access = await env.DB.prepare(`SELECT ${authorized} AS allowed`).bind(...actor).first<{ allowed: number }>();
+    if (!access?.allowed) return json({ message: 'Admin access required.' }, 403);
+    return json({ message: 'This user changed since you opened the editor. Reload before saving.' }, 409);
+  }
   return json({ user: publicUser({ ...target, role: role as string, groups: JSON.stringify(normalizedGroups), access_version: (version as number) + 1 }, env) });
 }

@@ -3,6 +3,12 @@ import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { drizzle } from 'drizzle-orm/d1';
 import * as schema from './schema';
 import { username } from 'better-auth/plugins';
+import { APIError } from 'better-auth/api';
+
+export const adminEmails = new Set(['naseerfathima2426@gmail.com', 'admin@gmail.com']);
+export function localTest(env: AuthEnv) {
+  return env.ENVIRONMENT === 'test' && ['localhost', '127.0.0.1', '[::1]'].includes(new URL(env.APP_URL).hostname);
+}
 
 export interface AuthEnv {
   DB: D1Database;
@@ -55,6 +61,16 @@ export function createAuth(env: AuthEnv) {
         role: { type: 'string', defaultValue: 'player', input: false },
         groups: { type: 'string', defaultValue: '[]', input: false },
       },
+    },
+    // Adapter errors can contain bound credential values. Never forward them to logs.
+    logger: { log: (level) => console.warn({ event: 'auth_log', level }) },
+    onAPIError: { throw: true },
+    databaseHooks: {
+      user: { create: { before: async (user) => {
+        if (!localTest(env) && !user.emailVerified && adminEmails.has(user.email.toLowerCase())) {
+          throw new APIError('FORBIDDEN', { message: 'Use Google to register this admin email.' });
+        }
+      } } },
     },
     account: { encryptOAuthTokens: true },
     advanced: { ipAddress: { ipAddressHeaders: ['cf-connecting-ip'] } },

@@ -78,6 +78,7 @@ function AccessEditor({ user, suggestions, close, saved, reload }: {
 }
 
 export function Users({ currentId, refreshAccount }: { currentId: string; refreshAccount: () => void }) {
+  const filterControl = useRef<HTMLSelectElement>(null);
   const [data, setData] = useState<{users: User[]; total: number} | null>(null);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
@@ -101,6 +102,11 @@ export function Users({ currentId, refreshAccount }: { currentId: string; refres
     if (user.id === currentId && user.role !== 'admin') return refreshAccount();
     setData(d => d && {...d, users: d.users.map(u => u.id === user.id ? user : u)});
     setMessage('Saved changes to ' + user.name + '.');
+    requestAnimationFrame(() => {
+      const target = [...document.querySelectorAll<HTMLButtonElement>('.access-directory button.edit')]
+        .find(button => button.dataset.userId === user.id);
+      (target || filterControl.current)?.focus();
+    });
   }
   return <div className="access-directory"><header className="mast"><div className="mast-inner">
     <a className="brand" href="/"><img src="/favicon.svg" width="32" height="32" alt="" />Madras Madhve Games</a>
@@ -110,14 +116,14 @@ export function Users({ currentId, refreshAccount }: { currentId: string; refres
       !data ? <p role="status">Loading users…</p> : <section className="panel list-panel" aria-label="User directory">
         <div className="tools"><div className="directory-title"><h2>Directory</h2><span>{data.total}</span></div>
           <div className="filters"><div className="search"><input type="search" aria-label="Search users" placeholder="Search users" value={query} onChange={e => setQuery(e.target.value)} /></div>
-          <select aria-label="Filter by role" value={filter} onChange={e => setFilter(e.target.value)}><option value="">All roles</option>
+          <select ref={filterControl} aria-label="Filter by role" value={filter} onChange={e => setFilter(e.target.value)}><option value="">All roles</option>
             {Object.entries(roleNames).map(([key, name]) => <option value={key} key={key}>{name}</option>)}</select></div></div>
         {message && <p role="status" className="saved">{message}</p>}
         <div className="row column-head" aria-hidden="true"><span>Name and contact</span><span>Role</span><span>Groups</span><span /></div>
         <ul className="roster">{visible.map(u => <li className="row" key={u.id}>
           <div className="person"><Avatar name={u.name} /><div><strong>{u.name}</strong><small>{u.email}</small>{u.username && <small>@{u.username}</small>}</div></div>
           <RoleBadge role={u.role} /><div className="chips">{u.groups.length ? u.groups.map(g => <span key={g} className="chip">{g}</span>) : <small>No groups</small>}</div>
-          <button className="edit" aria-label={'Edit ' + u.name} onClick={() => { setEditing(u); setMessage(''); }}>Edit</button>
+          <button className="edit" data-user-id={u.id} aria-label={'Edit ' + u.name} onClick={() => { setEditing(u); setMessage(''); }}>Edit</button>
         </li>)}</ul>
         {!visible.length && <div className="empty">{users.length ? <>No matching users. <button onClick={() => { setQuery(''); setFilter(''); }}>Clear filters</button></> : 'No users have registered yet.'}</div>}
       </section>}
