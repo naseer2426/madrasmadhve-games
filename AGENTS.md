@@ -10,6 +10,9 @@ in `docs/pending-tasks.md` and remove completed items.
 
 ## Contribution philosophy
 
+For a thread focused on one task, finish by opening a PR ready for human review
+and linking it in the final reply. Local changes alone do not complete the task.
+
 Most human reviewers will not read the code. Agents own code and documentation
 quality. Keep both simple, readable, and minimal. Document only what cannot be
 inferred from the code. Do not record every small decision.
