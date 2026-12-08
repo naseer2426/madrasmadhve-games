@@ -102,5 +102,5 @@ test('explicit reload still fetches fresh directory data after a stale edit', as
   await page.getByRole('button', { name: 'Reload user details', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('button', { name: 'Edit Target User', exact: true }).click();
-  await expect(page.getByRole('dialog').getByRole('combobox')).toHaveValue('leader');
+  await expect(page.getByRole('dialog').getByRole('combobox', { name: /^Role/ })).toHaveValue('leader');
 });
