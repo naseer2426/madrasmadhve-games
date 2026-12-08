@@ -15,9 +15,32 @@ npm run dev
 
 Restart `npm run dev` after frontend edits. Development uses local D1 data.
 
-For Google sign-in, copy `.dev.vars.example` to `.dev.vars`. Ask Naseer to help
-with Google client credentials. Generate a separate random `BETTER_AUTH_SECRET`
-of at least 32 characters. Keep `.dev.vars` private.
+`npm run dev` creates a private session secret in ignored `.dev.vars` when one
+is missing. Username/password registration and login work without Google
+credentials. Registration also asks for a name and email. Passwords must have
+at least 12 characters. Local users live in local D1 only.
+
+For Google sign-in, add Google client credentials to `.dev.vars` using
+`.dev.vars.example` as a reference. Keep this file private.
+
+Password auth requires `ENVIRONMENT=test`, `PASSWORD_AUTH_ENABLED=true`, and a
+session secret. Local and hosted test accounts store plaintext passwords to
+avoid password hashing's CPU cost on Workers Free. Use disposable test passwords.
+Production disables password auth and the plaintext hooks even if the flag is set.
+Existing test accounts created with hashed passwords need to be recreated with
+a different username and email.
+
+Hosted test accounts must verify email ownership through Google before a
+protected email grants admin access. Localhost permits unverified protected
+emails so local admins can be created without Google. Keep participant data out
+of local and test databases.
+
+Admins can open Users in the navigation to view registered users and edit
+their role and groups. Roles are admin, leader, and player. New accounts are
+players. The emails `naseerfathima2426@gmail.com` and `admin@gmail.com` always
+have admin access after email verification, except on localhost. Groups are
+labels for future team allocation. Concurrent admin edits are rejected when
+another save has changed the user.
 
 ```sh
 npm run check
