@@ -1,24 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const admin = { id: 'admin', name: 'Test Admin', email: 'admin@example.com', image: null,
-  username: 'testadmin', role: 'admin', groups: [], createdAt: new Date().toISOString(), version: 0 };
-
-async function setup(page: Page, signedIn = true) {
-  const state = { user: signedIn ? { ...admin } : null, users: [{ ...admin }], hold: null as Promise<void> | null };
-  await page.route('**/api/**', async route => {
-    const path = new URL(route.request().url()).pathname;
-    if (path === '/api/me' && state.hold) await state.hold;
-    const data = path === '/api/config' ? { googleSignIn: false, passwordSignIn: true }
-      : path === '/api/auth/get-session' ? state.user && { user: state.user, session: {
-        id: 'session', userId: 'admin', expiresAt: new Date(Date.now() + 86400000).toISOString(),
-        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), token: 'test-session',
-      } }
-      : path === '/api/admin/users' ? { users: state.users, total: state.users.length }
-      : state.user ? { user: state.user } : { message: 'Sign in to continue.' };
-    await route.fulfill({ status: path === '/api/me' && !state.user ? 401 : 200, json: data });
-  });
-  return state;
-}
+import { admin, setup } from './fixtures';
 
 async function holdRefresh(page: Page, state: Awaited<ReturnType<typeof setup>>) {
   let release!: () => void;
@@ -97,7 +79,8 @@ test('explicit reload still fetches fresh directory data after a stale edit', as
   await page.route('**/api/admin/users/target', route => route.fulfill({ status: 409, json: { message: 'This user changed. Reload before saving.' } }));
   await page.goto('/admin/users');
   await page.getByRole('button', { name: 'Edit Target User', exact: true }).click();
-  state.users[1] = { ...state.users[1], role: 'leader', version: 1 };
+  const target = state.users.findIndex(user => user.id === 'target');
+  state.users[target] = { ...state.users[target], role: 'leader', version: 1 };
   await page.getByRole('button', { name: 'Save changes', exact: true }).click();
   await page.getByRole('button', { name: 'Reload user details', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);

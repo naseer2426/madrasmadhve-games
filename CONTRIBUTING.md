@@ -31,7 +31,9 @@ contributors and agents working on different features.
 
 1. Create a feature branch from current `main`. Implement and test locally until
    the change works. Run `npm run check`, `npm run build`, and relevant tests.
-   Verify UI behavior locally on phones and laptops where supported.
+   Verify UI behavior locally on phones and laptops where supported. Follow the
+   [frontend conventions](docs/frontend.md): use populated fixtures, complete the
+   main action with long values present, and reopen the same state after fixes.
 2. Fetch the latest branches, merge the feature branch into `test`, and push
    `test` to trigger Cloudflare Builds. Use Wrangler to wait until the deployment
    containing the pushed commit is active. Check build and runtime logs if it

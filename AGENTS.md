@@ -6,6 +6,9 @@
   verification proof must come from the deployed test app.
 - Paid Cloudflare services require user approval.
 - Design participant flows for phones. Admins may also use laptops.
+- Follow [frontend conventions](docs/frontend.md): React Router navigation, shared
+  shadcn/ui and Tailwind controls, persistent background state, and populated
+  phone/laptop review.
 - Use [frontend-design](.agents/skills/frontend-design/SKILL.md) for UI copy.
 - Apply [unslop](.agents/skills/unslop/SKILL.md) to documentation and replies.
 
