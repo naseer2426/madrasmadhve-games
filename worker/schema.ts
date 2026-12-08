@@ -9,6 +9,11 @@ export const user = sqliteTable('user', {
   image: text('image'),
   createdAt: timestamp('created_at'),
   updatedAt: timestamp('updated_at'),
+  accessVersion: integer('access_version').notNull().default(0),
+  username: text('username').unique(),
+  displayUsername: text('display_username'),
+  role: text('role').notNull().default('player'),
+  groups: text('groups').notNull().default('[]'),
 });
 export const session = sqliteTable(
   'session',

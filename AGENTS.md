@@ -1,8 +1,12 @@
 # Project decisions
 
+- Follow the [feature workflow](CONTRIBUTING.md#feature-workflow): verify locally,
+  merge into shared `test`, confirm deployment with Wrangler, delegate deployed
+  testing, merge newer `test` back, then open the feature-to-`main` PR. Final PR
+  verification proof must come from the deployed test app.
 - Paid Cloudflare services require user approval.
 - Design participant flows for phones. Admins may also use laptops.
-- Use [frontend-design](.agents/skills/frontend-design/SKILL.md) for UI work.
+- Use [frontend-design](.agents/skills/frontend-design/SKILL.md) for UI copy.
 - Apply [unslop](.agents/skills/unslop/SKILL.md) to documentation and replies.
 
 Keep this file limited to lasting, non-obvious decisions. Track unfinished work
@@ -15,8 +19,8 @@ quality. Keep both simple, readable, and minimal. Document only what cannot be
 inferred from the code. Do not record every small decision.
 
 Make testing and verification evidence easy for humans to review in each PR.
-UI changes must include screenshots in the PR showing the affected screens on
-phones and, where supported, laptops.
+UI changes must include screenshots from deployed test in the PR showing affected
+screens on phones and, where supported, laptops.
 Show what was checked, the results, and any limitations. A PR marked ready for
 human review must be safe to merge. Resolve failing checks and known issues
 before requesting review.

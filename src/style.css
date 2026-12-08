@@ -204,3 +204,108 @@ h2 {
     transition: none !important;
   }
 }
+
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled, select:disabled { cursor: default; opacity: .65; }
+:focus-visible { outline: 3px solid #a57bb1; outline-offset: 3px; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.test-access, .directory {
+  background: var(--paper);
+  color: #303621;
+  text-align: left;
+}
+.test-access {
+  margin-top: 16px;
+  padding: 22px;
+  border-radius: 12px;
+}
+.test-access h3, .directory h1, .user-details h2, .directory-brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+}
+.test-access h3 { font-size: 1.75rem; margin: 0; }
+.test-access p, .edit-form small { color: #546043; font-size: .875rem; line-height: 1.45; }
+.test-access p { margin: 4px 0 16px; }
+.mode-switch { display: flex; background: #eeefe6; border-radius: 8px; padding: 3px; }
+.mode-switch button {
+  flex: 1;
+  border: 0;
+  border-radius: 5px;
+  min-height: 42px;
+  color: #454b36;
+  background: transparent;
+}
+.mode-switch button[aria-pressed=true] { background: #525e35; color: white; }
+form label { display: grid; gap: 5px; font-size: .875rem; font-weight: 500; margin-top: 16px; }
+form label small { font-weight: 400; }
+input, select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  color: #303621;
+  border: 1px solid #919681;
+  background: white;
+  padding: 9px 11px;
+  font-size: 1rem;
+  border-radius: 6px;
+}
+.action, .edit-button, .add-group, .retry {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: .9rem;
+}
+.action { background: var(--purple); color: white; border: 1px solid var(--purple); }
+.test-access .action { width: 100%; margin-top: 20px; }
+.main-nav {
+  align-self: start;
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  width: min(100%, 1180px);
+  margin: 0 auto 24px;
+}
+.main-nav a { color: var(--paper); padding: 12px 16px; text-decoration: none; }
+.main-nav a[aria-current] { box-shadow: inset 0 -2px #e5e7d2; }
+.page:has(.main-nav) { grid-template-rows: auto 1fr; }
+.directory-page { align-items: start; }
+.directory-page .main-nav, .directory { max-width: 840px; }
+.directory { width: 100%; margin: 0 auto; padding: clamp(20px, 5vw, 60px); border-radius: 12px; }
+.directory-brand { margin: 0; font-size: 1.25rem; color: var(--olive); }
+.directory-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.directory-heading h1 { font-size: clamp(3rem, 8vw, 4.75rem); line-height: 1.1; margin: 8px 0 22px; }
+.directory-heading span, .role-name { font-size: .875rem; color: var(--olive); }
+.user-list, .groups { list-style: none; padding: 0; margin: 0; }
+.user-row { border-top: 1px solid #d5d8c9; padding: 20px 0; }
+.user-summary { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; }
+.user-details { overflow-wrap: anywhere; }
+.user-details h2 { font-size: 1.5rem; margin: 0; color: #303621; }
+.user-details p { font-size: .875rem; color: #565c49; margin: 3px 0; }
+.edit-button, .add-group, .retry { background: var(--paper); color: var(--purple); border: 1px solid #b6a5bd; }
+.retry, .add-group { margin-top: 8px; }
+.edit-form { margin-top: 16px; padding: 0 16px 16px; background: #f1f2e9; border-radius: 8px; }
+.edit-form small { display: block; margin-top: 4px; }
+.groups { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+.groups li { font-size: .8125rem; background: #eaece0; padding: 5px 10px; border-radius: 5px; overflow-wrap: anywhere; }
+.groups li:has(button) { padding: 0; }
+.groups button { background: transparent; color: inherit; border: 0; padding: 8px 10px; overflow-wrap: anywhere; }
+.editor-actions { margin-top: 20px; display: flex; gap: 8px; flex-wrap: wrap; }
+.saved { color: #435225; margin-bottom: 0; font-size: .875rem; }
+@media (min-width: 800px) {
+  .with-password .wordmark { font-size: 5.5rem; }
+  .with-password .sign-in { padding-top: 24px; }
+}
+@media (max-width: 799px) {
+  .with-password .game-artwork { max-width: 170px; }
+  .with-password .wordmark { font-size: 3.75rem; }
+  .with-password .brand-title { margin-top: 10px; }
+  .with-password .artwork-panel { margin: 0; }
+  .directory-page { padding: 26px 20px; }
+  .directory-page .main-nav { margin-bottom: 12px; }
+  .user-summary { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+  .user-details { grid-column: 1; }
+  .role-name { grid-column: 1; }
+  .user-summary .edit-button { grid-column: 2; grid-row: 1 / 3; }
+}

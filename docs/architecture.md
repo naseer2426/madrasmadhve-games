@@ -19,6 +19,11 @@ flowchart LR
 - Better Auth handles Google sign-in in the Worker. D1 stores users, accounts,
   and sessions. Session cookies identify signed-in requests.
 - D1 stores persistent data. The Worker accesses it through its `DB` binding.
+- Test and local environments can enable username/password accounts. Production
+  uses Google only. Test passwords are stored as plaintext to avoid password
+  hashing's CPU cost on Workers Free. The Worker checks the current D1 role for
+  admin API requests, so role changes take effect on existing sessions. Groups
+  are user labels; they do not allocate teams yet.
 - Workers Logs stores Worker request logs and application errors.
 
 | Branch | Worker and D1 database | Custom domain |
@@ -35,4 +40,6 @@ Builds validates the code, builds the SPA, applies D1 migrations, and deploys th
 with its assets. Preview builds are disabled.
 
 GitHub Actions runs repository checks separately. Cloudflare Builds runs its own
-validation before deployment. See [deployment commands](deployment.md).
+validation before deployment. Features are verified on shared `test` before a
+feature-to-`main` production PR. See the [feature workflow](../CONTRIBUTING.md#feature-workflow)
+and [deployment verification](deployment.md#verify-a-test-deployment).

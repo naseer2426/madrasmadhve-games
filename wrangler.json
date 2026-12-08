@@ -34,7 +34,8 @@
       "vars": {
         "ENVIRONMENT": "test",
         "APP_URL": "https://test.madrasmadhve-games.com",
-        "GOOGLE_CLIENT_ID": "86650539400-g59b16kf54ddtbum2o30ln3m4s24f6df.apps.googleusercontent.com"
+        "GOOGLE_CLIENT_ID": "86650539400-g59b16kf54ddtbum2o30ln3m4s24f6df.apps.googleusercontent.com",
+        "PASSWORD_AUTH_ENABLED": "true"
       },
       "d1_databases": [
         {

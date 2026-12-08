@@ -1,0 +1,116 @@
+@font-face {
+  font-family: 'Directory Sans';
+  src: url('@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@scope (.access-directory) {
+  :scope {
+    min-height: 100svh;
+    font-family: "DM Sans", sans-serif;
+    color: #192739;
+    background: #f3f5f7;
+    --ink: #172d40;
+    --blue: #204f91;
+    --muted: #556575;
+    --line: #d9e0e5;
+  }
+  h1, h2, strong, button, .brand, .role, .avatar, .column-head, .directory-title span, label { font-family: "Directory Sans", "DM Sans", sans-serif }
+  * { box-sizing: border-box }
+
+  h1, h2, p, ul { margin: 0 }
+  h1 { font-size: clamp(2.15rem,4vw,3rem); line-height: 1.12; letter-spacing: -.055em }
+  h2 { color: inherit; font-weight: 700; font-size: 1.2rem; letter-spacing: -.035em }
+  a { color: inherit }
+  button, select, input { font: inherit }
+  button, select { cursor: pointer }
+  button, input, select { min-height: 42px; border: 1px solid #adbac6; border-radius: 7px; background-color: #fff; color: inherit; padding: 8px 13px }
+  button { font-weight: 700; font-size: .9rem }
+  button:hover:not(:disabled) { background-color: #eef3f8 }
+  button:disabled, select:disabled { cursor: default; opacity: .63 }
+  :focus-visible { outline: 3px solid #3486bb; outline-offset: 2px }
+  button.action { background: var(--blue); border-color: var(--blue); color: white }
+  button.action:hover:not(:disabled) { background: #153c72 }
+  input { min-width: 0; width: 100% }
+  form label { margin: 0; display: grid; gap: 6px; font-weight: 700; font-size: .91rem }
+  label input, label select { font-family: "DM Sans", sans-serif; font-weight: 400; font-size: 1rem }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0 }
+  small, .subtitle { color: var(--muted) }
+  small { font-size: .83rem; line-height: 1.45; font-weight: 400 }
+  .mast { background: var(--ink); color: white }
+  .mast-inner, .container { max-width: 1184px; margin: auto; padding-inline: 32px }
+  .mast-inner { display: flex; align-items: center; gap: 42px; min-height: 72px }
+  .brand { display: inline-flex; align-items: center; gap: 12px; font-size: 1.18rem; letter-spacing: -.035em; font-weight: 700; text-decoration: none }
+  .mast nav { display: flex; gap: 4px; align-self: stretch }
+  .mast nav a { padding: 0 18px; border-block: 3px solid transparent; display: grid; align-items: center; font-weight: 500; text-decoration: none; color: #cbd5de }
+  .mast nav a[aria-current] { background: #233e50; border-bottom-color: #a6edce; color: white }
+  .mast nav a:hover { color: white }
+  .container { padding-block: 44px 64px }
+  .subtitle { margin: 7px 0 26px }
+  .panel, dialog { border: 1px solid var(--line); background: white; border-radius: 14px; box-shadow: 0 3px 10px #21364d08 }
+  .list-panel { overflow: hidden }
+  .tools, .directory-title, .filters, .person, .edit-person, .editor-head, footer, .group-entry { display: flex; align-items: center; gap: 12px }
+  .tools { justify-content: space-between; padding: 22px 24px; flex-wrap: wrap }
+  .directory-title span { background: #e6edf1; color: #405365; font-size: .82rem; font-weight: bold; padding: 2px 8px; border-radius: 6px }
+  .filters { gap: 8px }
+  .filters select { width: auto }
+  .search { position: relative }
+  .search input { padding-left: 36px; width: 265px }
+  .search::before, .search::after { content: ''; position: absolute; pointer-events: none }
+  .search::before { top: 13px; left: 13px; width: 10px; height: 10px; border: 1.8px solid var(--muted); border-radius: 50% }
+  .search::after { top: 25px; left: 24px; height: 1.8px; width: 6px; background: var(--muted); transform: rotate(45deg) }
+  .roster { padding: 0; list-style: none }
+  .row { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(74px,.43fr) minmax(0,1fr) auto; gap: 18px; align-items: center; padding: 15px 24px; border-top: 1px solid var(--line) }
+  .column-head { background: #f3f6f8; color: #485d6a; font-size: .78rem; font-weight: 700; padding-block: 9px; grid-template-columns: minmax(0,1.4fr) minmax(74px,.43fr) minmax(0,1fr) 52px }
+  .person, .edit-person, .chips { overflow-wrap: anywhere; min-width: 0 }
+  .person small, .edit-person small { display: block }
+  .avatar { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; letter-spacing: -.035em; font-size: .94rem }
+  .tone-0 { background: #dce8f9; color: #36527d }
+  .tone-1 { background: #d9ebe4; color: #27624e }
+  .tone-2 { background: #f3e4d3; color: #765031 }
+  .tone-3 { background: #e7e2f5; color: #5e457c }
+  .role { width: fit-content; font-size: .8rem; font-weight: 700; padding: 3px 9px; border-radius: 20px; display: inline-block }
+  .admin { background: #ede5fd; color: #694098 }
+  .leader { background: #d8efe7; color: #205c48 }
+  .player { background: #e4ecf6; color: #395976 }
+  .chips { display: flex; align-items: center; gap: 5px; flex-wrap: wrap }
+  .chip { min-width: 0; border: 1px solid #d5dee4; border-radius: 5px; padding: 2px 7px; color: #445567; font-size: .8rem }
+  .edit { color: var(--blue); min-width: 52px }
+  .empty, .saved { padding: 16px 24px }
+  .saved { color: #1e6547; background: #edf7f1 }
+  .error { background: #fff1ee; color: #943923; padding: 12px; border-radius: 6px }
+  dialog { width: min(440px,calc(100% - 32px)); padding: 0; max-height: calc(100dvh - 32px); color: inherit; box-shadow: 0 12px 60px #14283c33 }
+  dialog::backdrop { background: #132d43a6 }
+  .editor-head, .edit-person, dialog fieldset, dialog footer { padding: 18px 24px }
+  .editor-head, footer { justify-content: space-between }
+  .editor-head { padding-block: 12px; border-bottom: 1px solid var(--line) }
+  .close { font-size: 1.5rem; border: 0; line-height: 1 }
+  .edit-person { background: #f2f6f7 }
+  dialog fieldset { display: grid; gap: 10px }
+  dialog label[for=group] { margin-top: 8px }
+  .group-entry { gap: 8px }
+  dialog .chip { min-height: 34px }
+  dialog footer { justify-content: flex-end; border-top: 1px solid var(--line) }
+  dialog .error { margin: 0 24px 16px }
+  @media (max-width: 690px) {
+    .mast-inner, .container { padding-inline: 16px }
+    .mast-inner { min-height: 62px; flex-wrap: wrap; gap: 0; padding-top: 12px; padding-bottom: 12px }
+    .mast-inner:has(nav) { padding-bottom: 0 }
+    .brand { font-size: 1.04rem; gap: 9px }
+    .mast nav { order: 3; width: 100%; margin-top: 10px }
+    .mast nav a { padding: 9px 16px }
+    .container { padding-block: 28px }
+    .subtitle { margin-bottom: 20px }
+    .tools { padding: 16px; gap: 14px }
+    .filters { width: 100% }
+    .search { flex: 1; min-width: 0 }
+    .search input { width: 100% }
+    .column-head { display: none }
+    .roster .row { grid-template-columns: auto minmax(0,1fr) auto; gap: 9px 8px; padding: 14px 16px }
+    .person { grid-column: span 2; gap: 10px }
+    .roster .role { grid-column: 1 }
+    .edit { grid-column: 3; grid-row: 1 }
+    .roster .chips { grid-column: 2 / -1 }
+    dialog { margin: auto auto 0; width: 100%; max-width: 100%; border-radius: 16px 16px 0 0 }
+  }
+}
