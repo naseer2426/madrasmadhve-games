@@ -31,6 +31,9 @@ flowchart LR
 - D1's singleton `game_state` row stores configuration and the active Team hunt
   run. Version checks prevent concurrent admin actions from replacing each other.
   Starting saves team configuration and every assignment in one conditional write.
+  Teams have dialogue lists. Allocation uses distinct dialogues before repeats
+  and minimizes the difference in dialogue use counts. Admins see how many
+  assignments reused a dialogue; participants see only their own assignment.
   The allocation function accepts participant groups so a future policy can use
   them without changing the game API. Player responses expose only that user's
   dialogue. Admin responses expose configuration and the participant count.

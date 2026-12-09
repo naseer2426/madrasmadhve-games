@@ -52,12 +52,17 @@ npm run test:ui
 
 Admins land on Game and use Users for account access. Game has Control and
 Configuration pages. Set the number of teams, then enter a movie or show name
-and a dialogue for each team. Incomplete configuration can be saved as a draft.
-Every team needs a different name and a dialogue before starting.
+and a list of dialogues for each team. Incomplete configuration can be saved as a
+draft. Every team needs a different name and at least one nonempty dialogue before
+starting.
 
-Start Team hunt randomly distributes registered players and leaders across the
-teams, with team sizes differing by at most one. There must be at least one
-participant per team. Players see only their assigned dialogue on the existing
+Start Team hunt shuffles registered players and leaders and assigns dialogues.
+It uses every distinct dialogue before repeating any, then spreads repeats as
+evenly as possible. Among equally used dialogues it prefers the smallest team.
+With too few distinct dialogues, Control warns that some participants will share
+a dialogue, but the game can still start. The running game shows the number of
+assignments that reused a dialogue. Add more dialogues to avoid sharing. There
+must be at least one participant per team. Players see only their assigned dialogue on the existing
 home screen. Assignments survive refreshes and reconnects. People who register
 after the game starts wait for the next run. End Team hunt hides the dialogues.
 Configuration edits apply to the next run.

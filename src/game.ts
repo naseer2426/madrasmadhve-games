@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { api, ApiError } from './account';
 
-export interface Team { name: string; dialogue: string }
+export interface Team { name: string; dialogues: string[] }
 export interface GameConfig { teamCount: number; teams: Team[] }
 export interface AdminGameState {
-  version: number; config: GameConfig;
-  run: { id: string; startedAt: string; participantCount: number } | null;
+  version: number; config: GameConfig; participantCount: number;
+  run: { id: string; startedAt: string; participantCount: number; reusedDialogueCount: number } | null;
 }
 export interface PlayerGameState { run: { id: string; startedAt: string; dialogue: string } | null }
 
