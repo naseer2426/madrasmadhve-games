@@ -5,7 +5,10 @@ to prose. Keep text short and use small bullet points when details are needed.
 
 Use this order:
 
-## Issue or feature
+## Feature
+
+Use `## Feature` for new functionality or `## Issue` for a bug fix. Choose one
+heading to match the change.
 
 Start with one succinct description of the problem or feature. State the
 user-visible behavior the PR needs to fix or add.
