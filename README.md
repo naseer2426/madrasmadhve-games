@@ -48,6 +48,25 @@ npm exec -- playwright install chromium
 npm run test:ui
 ```
 
+## Team hunt
+
+Admins land on Game and use Users for account access. Game has Control and
+Configuration pages. Set the number of teams, then enter a movie or show name
+and a dialogue for each team. Incomplete configuration can be saved as a draft.
+Every team needs a different name and a dialogue before starting.
+
+Start Team hunt randomly distributes registered players and leaders across the
+teams, with team sizes differing by at most one. There must be at least one
+participant per team. Players see only their assigned dialogue on the existing
+home screen. Assignments survive refreshes and reconnects. People who register
+after the game starts wait for the next run. End Team hunt hides the dialogues.
+Configuration edits apply to the next run.
+
+Visible game screens refresh about every two seconds, with backoff after
+failures and an immediate refresh when the page returns to the foreground.
+Existing content stays visible during temporary failures. Buzzer synchronization
+is outside this implementation.
+
 ## Shared test admin
 
 Use this persistent account for admin checks on
