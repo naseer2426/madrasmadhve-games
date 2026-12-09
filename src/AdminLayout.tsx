@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { AdminNav } from './AdminNav';
 import { Button } from '@/components/ui/button';
+import { Alert } from '@/components/ui/alert';
 
 export type AdminLayoutProps = {
   children: ReactNode;
@@ -19,7 +20,7 @@ export function AdminLayout({ children, signOut, signingOut, accountError }: Adm
       </div>
     </header>
     <main className="mx-auto max-w-296 px-4 py-7 nav:px-8 nav:pt-11 nav:pb-16">
-      {accountError && <p role="alert" className="mb-4 text-destructive">{accountError}</p>}
+      {accountError && <Alert variant="destructive" className="mb-4 p-4 text-base">{accountError}</Alert>}
       {children}
     </main>
   </div>;

@@ -3,6 +3,8 @@ import { auth, type Config } from './account';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Card } from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { AccountError } from './ParticipantLayout';
 
 function GoogleMark() {
@@ -83,14 +85,15 @@ export function SignIn({ config, onSuccess }: { config: Config; onSuccess: () =>
     {config.googleSignIn && <Button variant="welcome" size="welcome" onClick={google} disabled={!!busy}>
       <GoogleMark />{busy === 'google' ? 'Opening Google…' : 'Continue with Google'}
     </Button>}
-    {config.passwordSignIn && <section className="mt-4 rounded-xl bg-paper p-[22px] text-left text-foreground">
+    {config.passwordSignIn && <Card className="mt-4 border-0 p-[22px] text-left">
       <h3 className="font-serif text-[1.75rem] font-medium">Test accounts</h3>
       <p className="mt-1 mb-4 text-sm leading-[1.45] text-muted-foreground">Use a username and password to test the games.</p>
-      <div className="flex rounded-lg bg-[#eeefe6] p-[3px]" aria-label="Account action" role="group">
-        {['Sign in', 'Register'].map(label => <Button variant="ghost" className="min-h-11 flex-1 rounded-[5px] text-[#454b36] aria-pressed:bg-olive-active aria-pressed:text-white" key={label} type="button"
-          disabled={!!busy} aria-pressed={register === (label === 'Register')}
-          onClick={() => { setRegister(label === 'Register'); setError(''); }}>{label}</Button>)}
-      </div>
+      <Tabs className="gap-0" value={register ? 'register' : 'signin'} onValueChange={value => { setRegister(value === 'register'); setError(''); }}>
+        <TabsList className="h-auto w-full bg-[#eeefe6] group-data-[orientation=horizontal]/tabs:h-auto" aria-label="Account action">
+          <TabsTrigger value="signin" disabled={!!busy} className="min-h-11 rounded-[5px] text-base text-[#454b36] data-[state=active]:bg-olive-active data-[state=active]:text-white">Sign in</TabsTrigger>
+          <TabsTrigger value="register" disabled={!!busy} className="min-h-11 rounded-[5px] text-base text-[#454b36] data-[state=active]:bg-olive-active data-[state=active]:text-white">Register</TabsTrigger>
+        </TabsList>
+        <TabsContent value={register ? 'register' : 'signin'}>
       <form key={String(register)} onSubmit={submit}>
         <fieldset disabled={!!busy}>
           {register && <>
@@ -105,7 +108,9 @@ export function SignIn({ config, onSuccess }: { config: Config; onSuccess: () =>
             : register ? 'Create test account' : 'Sign in'}</Button>
         </fieldset>
       </form>
-    </section>}
+        </TabsContent>
+      </Tabs>
+    </Card>}
     {!config.googleSignIn && !config.passwordSignIn && <p className="mt-3.5 text-xs leading-[1.7] text-secondary">Sign-in opens soon. Please check back.</p>}
     {error && <AccountError>{error}</AccountError>}
   </>;

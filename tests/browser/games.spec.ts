@@ -158,3 +158,36 @@ test('failed sign-out keeps the admin page and shows an error', async ({ page })
   await expect(page.getByRole('alert')).toContainText("Couldn't sign out. Please try again.");
   await expect(page.getByRole('heading', { name: 'Game', exact: true })).toBeVisible();
 });
+
+test('ending Team hunt requires confirmation and supports cancellation', async ({ page }) => {
+  const state = await setup(page);
+  await page.goto('/admin/game/control');
+  await page.getByRole('button', { name: 'Start Team hunt', exact: true }).click();
+  await page.getByRole('button', { name: 'End Team hunt', exact: true }).click();
+  const confirmation = page.getByRole('alertdialog');
+  await expect(confirmation).toHaveAccessibleName('End Team hunt?');
+  await confirmation.getByRole('button', { name: 'Cancel', exact: true }).click();
+  expect(state.game.run).not.toBeNull();
+  await page.getByRole('button', { name: 'End Team hunt', exact: true }).click();
+  await confirmation.getByRole('button', { name: 'End Team hunt', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Start Team hunt', exact: true })).toBeVisible();
+  expect(state.game.run).toBeNull();
+});
+
+test('reload protects unsaved configuration until discard is confirmed', async ({ page }) => {
+  await setup(page);
+  await page.route('**/api/admin/game/config', route => route.fulfill({ status: 503, json: { message: 'Save temporarily unavailable.' } }));
+  await page.goto('/admin/game/configuration');
+  const name = page.getByLabel('Movie or show').first();
+  const original = await name.inputValue();
+  await name.fill('Unsaved configuration');
+  await page.getByRole('button', { name: 'Save configuration', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('The request failed. Please try again.');
+  await page.getByRole('button', { name: 'Reload game', exact: true }).click();
+  const confirmation = page.getByRole('alertdialog');
+  await confirmation.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(name).toHaveValue('Unsaved configuration');
+  await page.getByRole('button', { name: 'Reload game', exact: true }).click();
+  await confirmation.getByRole('button', { name: 'Discard and reload', exact: true }).click();
+  await expect(name).toHaveValue(original);
+});
