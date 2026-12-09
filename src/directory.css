@@ -72,9 +72,9 @@
   dialog::backdrop { background: #303621a6 }
   @media (max-width: 690px) {
     .mast-inner, .directory-content { padding-inline: 16px }
-    .mast-inner { flex-wrap: wrap; gap: 0; padding-top: 8px }
-    .brand { font-size: 1.04rem }
-    .mast nav { width: 100% }
+    .mast-inner { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0; padding-top: 8px }
+    .brand { grid-column: 1 / -1; font-size: 1.04rem }
+    .mast nav a { padding-inline: 12px }
     .directory-content { padding-block: 28px }
     .directory-row { grid-template-columns: auto minmax(0,1fr) auto; gap: 10px; padding: 14px 16px }
     .column-head { display: none }
