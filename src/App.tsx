@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ApiError, api, auth, type Config, type User } from './account';
 import { GameArtwork } from './GameArtwork';
 import { SignIn } from './SignIn';
 import { Users } from './Users';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AdminNav } from './AdminNav';
+import { Games } from './Games';
+import { TeamHunt } from './TeamHunt';
 
 export function App() {
   const { pathname: path } = useLocation();
@@ -15,7 +16,8 @@ export function App() {
   const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const refresh = () => setAttempt(value => value + 1);
+  const refresh = useCallback(() => setAttempt(value => value + 1), []);
+  const denied = useCallback(() => { setProfile(null); refresh(); }, [refresh]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -52,7 +54,9 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (profile && profile.role !== 'admin' && path === '/admin/users') navigate('/', { replace: true });
+    if (profile?.role === 'admin' && !['/admin/users', '/admin/game/control', '/admin/game/configuration'].includes(path))
+      navigate('/admin/game/control', { replace: true });
+    if (profile && profile.role !== 'admin' && path.startsWith('/admin')) navigate('/', { replace: true });
   }, [profile, path, navigate]);
 
   async function signOut() {
@@ -74,8 +78,8 @@ export function App() {
   const admin = profile?.role === 'admin';
   const directory = admin && path === '/admin/users';
   if (directory) return <Users key={profile.id} currentId={profile.id} refreshAccount={refresh} />;
+  if (admin) return <Games key={profile.id} configuration={path === '/admin/game/configuration'} denied={denied} signOut={signOut} signingOut={busy} accountError={error} />;
   return <div className="page">
-    {admin && <AdminNav className="main-nav" />}
     <main className={'welcome' + (config?.passwordSignIn ? ' with-password' : '')}>
       <div className="introduction">
         <h1 className="wordmark" aria-label="Madras Madhve Games"><span>madras</span><span>madhve</span></h1>
@@ -84,8 +88,7 @@ export function App() {
       <div className="artwork-panel"><GameArtwork /></div>
       <section className="sign-in" aria-label="Account"><div className="sign-in-content">
         {profile ? <>
-          <h2>Signed in</h2>
-          <p className="description">Your game master will let you know when it's time to play.</p>
+          <TeamHunt key={profile.id} denied={denied} leader={profile.role === 'leader'} />
           <p className="identity">Signed in as {profile.email}</p>
           <button className="google-button" disabled={busy} onClick={signOut}>{busy ? 'Signing out…' : 'Sign out'}</button>
         </> : config ? <SignIn config={config} onSuccess={refresh} />

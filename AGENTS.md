@@ -30,6 +30,14 @@ Make testing and verification evidence easy for humans to review in each PR.
 UI changes must include screenshots from deployed test in the PR showing affected
 screens on phones and, where supported, laptops. Upload review media as GitHub
 PR attachments; keep generated captures out of Git.
-Show what was checked, the results, and any limitations. A PR marked ready for
+Keep PR descriptions brief. Use at most three short Changes bullets about
+user-visible behavior. Verification should list observed actions and results,
+with deployed screenshots close to the claims. Use one idea per sentence or
+bullet, short enough for one line in a normal desktop PR view. Omit test counts,
+agent/model details, review history, commit hashes, Worker/deployment IDs, and
+fixture cleanup logs. Keep technical verification records outside the PR body.
+Follow the [PR description guide](docs/pull-request-descriptions.md).
+
+Show only material verification limitations. A PR marked ready for
 human review must be safe to merge. Resolve failing checks and known issues
 before requesting review.

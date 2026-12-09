@@ -48,8 +48,8 @@ commit, active Worker version, URL, result, and UI screenshots. Confirm the
 version again after the check. If it changed, confirm the replacement contains
 the feature commit and repeat only the quick happy-path check.
 
-Include local verification results and this deployed check in the
-feature-to-`main` PR. Follow the
+Keep technical deployment records outside the PR body. In the
+feature-to-`main` PR, show only concise observed results and deployed screenshots. Follow the
 [feature workflow](../CONTRIBUTING.md#feature-workflow). Never merge shared
 `test` back into a feature branch; it can contain unrelated features that are
 not ready for production.

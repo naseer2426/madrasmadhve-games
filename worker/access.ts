@@ -1,3 +1,4 @@
+import { gameApi } from './games';
 import { adminEmails, localTest, createAuth, type AuthEnv } from './auth';
 
 export const roles = ['admin', 'leader', 'player'] as const;
@@ -35,6 +36,12 @@ export async function accessApi(request: Request, env: AuthEnv) {
     if (request.method !== 'GET') return json({ message: 'Method not allowed.' }, 405);
     return json({ user: publicUser(current, env), roles });
   }
+  const authorized = `EXISTS (SELECT 1 FROM user actor JOIN session s ON s.user_id = actor.id
+    WHERE actor.id = ? AND s.id = ? AND s.expires_at > ? AND
+    (actor.role = 'admin' OR (LOWER(actor.email) IN (?, ?) AND (actor.email_verified = 1 OR ?))))`;
+  const actor = [current.id, session.session.id, Date.now(), ...adminEmails, localTest(env) ? 1 : 0];
+  if (url.pathname === '/api/game' || url.pathname.startsWith('/api/admin/game'))
+    return gameApi(request, env, publicUser(current, env), json, authorized, actor);
   if (publicUser(current, env).role !== 'admin') return json({ message: 'Admin access required.' }, 403);
   if (url.pathname === '/api/admin/users' && request.method === 'GET') {
     const { results } = await env.DB.prepare(`SELECT ${columns} FROM user ORDER BY created_at DESC, id`).all<UserRow>();
@@ -63,10 +70,6 @@ export async function accessApi(request: Request, env: AuthEnv) {
     return json({ message: 'This account always has the admin role.' }, 400);
   const normalizedGroups = [...new Set((groups as string[]).map((group) => group.trim()))];
   // Check the actor's access in the write itself, including concurrent demotion/sign-out.
-  const authorized = `EXISTS (SELECT 1 FROM user actor JOIN session s ON s.user_id = actor.id
-    WHERE actor.id = ? AND s.id = ? AND s.expires_at > ? AND
-    (actor.role = 'admin' OR (LOWER(actor.email) IN (?, ?) AND (actor.email_verified = 1 OR ?))))`;
-  const actor = [current.id, session.session.id, Date.now(), ...adminEmails, localTest(env) ? 1 : 0];
   const result = await env.DB.prepare(`UPDATE user SET role = ?, groups = ?, updated_at = ?,
     access_version = access_version + 1 WHERE id = ? AND access_version = ? AND ${authorized}`)
     .bind(role, JSON.stringify(normalizedGroups), Date.now(), id, version, ...actor).run();

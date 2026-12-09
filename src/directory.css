@@ -49,7 +49,7 @@
   h1, h2, p, form label { margin: 0 }
   h1 { font-size: clamp(2.15rem,4vw,3rem); line-height: 1.12; letter-spacing: -.055em }
   h2 { color: inherit; font-size: 1.2rem; font-weight: 700; letter-spacing: -.035em }
-  button, input, select { font-family: inherit; color: inherit }
+  button, input, select, textarea { font-family: inherit; color: inherit }
   button { background-color: transparent }
   small { display: block; color: var(--muted-foreground); line-height: 1.45 }
   .mast { background: var(--olive); color: var(--paper) }
