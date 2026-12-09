@@ -1,9 +1,13 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ComponentProps } from 'react';
 import { auth, type Config } from './account';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { AccountError } from './ParticipantLayout';
 
 function GoogleMark() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+    <svg className="size-5" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
       <path
         fill="#4285F4"
         d="M21.6 12.23c0-.71-.06-1.39-.18-2.05H12v3.88h5.38a4.6 4.6 0 0 1-2 3.02v2.51h3.24c1.9-1.75 2.98-4.33 2.98-7.36Z"
@@ -22,6 +26,13 @@ function GoogleMark() {
       />
     </svg>
   );
+}
+
+function AccountField({ label, hint, ...props }: ComponentProps<typeof Input> & { label: string; hint?: string }) {
+  return <Label className="mt-4 grid gap-[5px] text-sm leading-[normal]">
+    {label}{hint && <small className="text-[.833333em] font-normal">{hint}</small>}
+    <Input className="h-11 rounded-md bg-white px-[11px] py-[9px]" {...props} />
+  </Label>;
 }
 
 export function SignIn({ config, onSuccess }: { config: Config; onSuccess: () => void }) {
@@ -69,35 +80,33 @@ export function SignIn({ config, onSuccess }: { config: Config; onSuccess: () =>
 
   return <>
     <h2 id="welcome-title">Join the games</h2>
-    {config.googleSignIn && <button className="google-button" onClick={google} disabled={!!busy}>
+    {config.googleSignIn && <Button variant="welcome" size="welcome" onClick={google} disabled={!!busy}>
       <GoogleMark />{busy === 'google' ? 'Opening Google…' : 'Continue with Google'}
-    </button>}
-    {config.passwordSignIn && <section className="test-access">
-      <h3>Test accounts</h3>
-      <p>Use a username and password to test the games.</p>
-      <div className="mode-switch" aria-label="Account action" role="group">
-        {['Sign in', 'Register'].map(label => <button key={label} type="button"
+    </Button>}
+    {config.passwordSignIn && <section className="mt-4 rounded-xl bg-paper p-[22px] text-left text-foreground">
+      <h3 className="font-serif text-[1.75rem] font-medium">Test accounts</h3>
+      <p className="mt-1 mb-4 text-sm leading-[1.45] text-muted-foreground">Use a username and password to test the games.</p>
+      <div className="flex rounded-lg bg-[#eeefe6] p-[3px]" aria-label="Account action" role="group">
+        {['Sign in', 'Register'].map(label => <Button variant="ghost" className="min-h-11 flex-1 rounded-[5px] text-[#454b36] aria-pressed:bg-olive-active aria-pressed:text-white" key={label} type="button"
           disabled={!!busy} aria-pressed={register === (label === 'Register')}
-          onClick={() => { setRegister(label === 'Register'); setError(''); }}>{label}</button>)}
+          onClick={() => { setRegister(label === 'Register'); setError(''); }}>{label}</Button>)}
       </div>
       <form key={String(register)} onSubmit={submit}>
         <fieldset disabled={!!busy}>
           {register && <>
-            <label>Display name<input name="name" autoComplete="name" required /></label>
-            <label>Email<input name="email" type="email" autoComplete="email" required /></label>
+            <AccountField label="Display name" name="name" autoComplete="name" required />
+            <AccountField label="Email" name="email" type="email" autoComplete="email" required />
           </>}
-          <label>Username<input name="username" autoCapitalize="none" spellCheck={false} autoComplete="username" required /></label>
-          <label>Password{register && <small>At least 12 characters</small>}
-            <input name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'}
+          <AccountField label="Username" name="username" autoCapitalize="none" spellCheck={false} autoComplete="username" required />
+          <AccountField label="Password" hint={register ? 'At least 12 characters' : undefined} name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'}
               minLength={register ? 12 : undefined} required />
-          </label>
-          <button className="action" type="submit">{busy === 'password'
+          <Button className="mt-5 min-h-11 w-full rounded-md py-2 text-[.9rem]" type="submit">{busy === 'password'
             ? register ? 'Creating account…' : 'Signing in…'
-            : register ? 'Create test account' : 'Sign in'}</button>
+            : register ? 'Create test account' : 'Sign in'}</Button>
         </fieldset>
       </form>
     </section>}
-    {!config.googleSignIn && !config.passwordSignIn && <p className="account-note">Sign-in opens soon. Please check back.</p>}
-    {error && <p className="error" role="alert">{error}</p>}
+    {!config.googleSignIn && !config.passwordSignIn && <p className="mt-3.5 text-xs leading-[1.7] text-secondary">Sign-in opens soon. Please check back.</p>}
+    {error && <AccountError>{error}</AccountError>}
   </>;
 }

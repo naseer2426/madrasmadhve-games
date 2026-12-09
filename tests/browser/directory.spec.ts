@@ -12,12 +12,22 @@ for (const width of [320, 390, 1366]) {
     const save = dialog.getByRole('button', { name: 'Save changes', exact: true });
     await save.scrollIntoViewIfNeeded();
     await expect(save).toBeInViewport();
+    await page.screenshot({ path: `.artifacts/review/tailwind-editor-local-${width}.png`, fullPage: true });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     const bounds = await dialog.boundingBox();
     expect(bounds!.width).toBeLessThanOrEqual(width);
     await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
     await page.getByRole('button', { name: 'Edit Protected Admin', exact: true }).click();
     await expect(page.getByRole('dialog').getByRole('combobox', { name: /^Role/ })).toBeDisabled();
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    const edit = page.getByRole('button', { name: 'Edit Lakshminarayanan Krishnamurthy', exact: true });
+    await edit.click();
+    await page.getByLabel('Groups', { exact: true }).fill('Responsive review group');
+    await page.getByRole('button', { name: 'Save changes', exact: true }).click();
+    await expect(page.getByRole('status')).toHaveText('Saved changes to Lakshminarayanan Krishnamurthy.');
+    await expect(edit).toBeFocused();
+    await edit.click();
+    await expect(page.getByRole('button', { name: 'Remove Responsive review group', exact: true })).toBeVisible();
   });
 }
 

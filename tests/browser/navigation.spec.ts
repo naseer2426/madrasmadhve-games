@@ -31,6 +31,9 @@ for (const width of [320, 390, 690, 691, 1366]) {
     if (width === 390 || width === 1366) {
       await page.screenshot({ path: `.artifacts/review/header-local-${width}.png`, fullPage: true });
     }
+    await page.getByRole('link', { name: 'Users', exact: true }).click();
+    await page.getByRole('searchbox', { name: 'Search users' }).waitFor();
+    await checkAlignment('Sign out');
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Signing out…', exact: true })).toBeDisabled();
     await checkAlignment('Signing out…');

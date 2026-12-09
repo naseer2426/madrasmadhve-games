@@ -41,6 +41,13 @@ export async function setup(page: Page, signedIn = true) {
     if (path === '/api/admin/users' && state.listError) {
       return route.fulfill({ status: state.listError, json: { message: 'Directory temporarily unavailable.' } });
     }
+    if (path.startsWith('/api/admin/users/') && request.method() === 'PATCH') {
+      const user = state.users.find(user => user.id === decodeURIComponent(path.split('/').at(-1)!))!;
+      const body = request.postDataJSON();
+      if (body.version !== user.version) return route.fulfill({ status: 409, json: { message: 'This user changed. Reload before saving.' } });
+      Object.assign(user, { role: body.role, groups: body.groups, version: user.version + 1 });
+      return route.fulfill({ json: { user } });
+    }
     if (path === '/api/admin/game' && request.method() === 'GET') {
       return route.fulfill({ json: state.game });
     }
