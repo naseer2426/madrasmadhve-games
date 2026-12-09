@@ -44,15 +44,20 @@ contributors and agents working on different features.
    thorough regression, edge-case, and failure-state checks local; do not repeat
    them on the deployed app. Capture phone and laptop screenshots for affected
    UI in ignored `.artifacts/review/`. Upload them as GitHub PR attachments.
-   Record the tested commit, Worker version, URL, result, and limitations.
+   Keep the tested commit, Worker version, and full results in verification
+   records, outside the PR body.
 4. Open the final PR from the feature branch into `main`, the production branch.
    Never merge shared `test` into the feature branch; it can contain unrelated
    features that are not ready for production. Update the feature branch from
    `main` when needed, then repeat relevant local checks and the deployed
    happy-path check if the update affects the change.
    Follow the [PR description guide](docs/pull-request-descriptions.md). Include
-   thorough local verification results and the quick deployed check, with
-   deployed screenshots for UI changes. Resolve failing checks and known issues
+   at most three short Changes bullets about user-visible behavior. Verification
+   should show observed actions and results, with deployed screenshots for UI
+   changes. Use one idea per sentence or bullet and aim for one desktop line.
+   Omit test counts, agent/model details, review history, deployment identifiers,
+   and fixture cleanup logs. Keep full verification records outside the PR body.
+   Resolve failing checks and known issues
    before marking the PR ready for human review.
 
 Fetch before every update to shared `test`. Preserve other contributors' commits;
