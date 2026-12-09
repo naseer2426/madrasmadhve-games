@@ -6,6 +6,8 @@
   into a feature branch. Include local results and the deployed check in the PR.
 - Paid Cloudflare services require user approval.
 - Design participant flows for phones. Admins may also use laptops.
+- Use the [shared test admin](README.md#shared-test-admin) for deployed admin
+  checks. Preserve that account after verification.
 - Follow [frontend conventions](docs/frontend.md): React Router navigation, shared
   shadcn/ui and Tailwind controls, persistent background state, and populated
   phone/laptop review.

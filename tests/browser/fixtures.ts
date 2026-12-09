@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import type { User } from '../../src/account';
+import type { AdminGameState, PlayerGameState } from '../../src/game';
 
 export const admin: User = { id: 'admin', name: 'Test Admin', email: 'admin@example.com', image: null,
   username: 'testadmin', role: 'admin', groups: [], createdAt: '2026-12-08T00:00:00Z', version: 0 };
@@ -11,14 +12,48 @@ export const directoryFixtures: User[] = [
   { ...admin, id: 'player', name: 'Test Player', email: 'player@example.com', username: 'testplayer', role: 'player' },
 ];
 
+export const longTeamName = 'The Extremely Long Cinema and Television Team Name for Responsive Review';
+export const longDialogue = 'When the monsoon clouds gather over Chennai, the old friends return to the station and remember every promise they made before the last train left.';
+
 export async function setup(page: Page, signedIn = true) {
   const state = { user: signedIn ? { ...admin } : null, users: structuredClone(directoryFixtures),
-    hold: null as Promise<void> | null, listError: null as number | null };
+    hold: null as Promise<void> | null, listError: null as number | null,
+    game: { version: 0, config: { teamCount: 2, teams: [
+      { name: longTeamName, dialogue: longDialogue }, { name: 'Second team', dialogue: 'A second dialogue for the other team.' },
+    ] }, run: null } as AdminGameState,
+    playerError: null as number | null };
   await page.route('**/api/**', async route => {
-    const path = new URL(route.request().url()).pathname;
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
     if (path === '/api/me' && state.hold) await state.hold;
     if (path === '/api/admin/users' && state.listError) {
       return route.fulfill({ status: state.listError, json: { message: 'Directory temporarily unavailable.' } });
+    }
+    if (path === '/api/admin/game' && request.method() === 'GET') {
+      return route.fulfill({ json: state.game });
+    }
+    if (path === '/api/admin/game/config' && request.method() === 'PUT') {
+      const body = request.postDataJSON() as { version: number; teamCount: number; teams: AdminGameState['config']['teams'] };
+      if (body.version !== state.game.version) return route.fulfill({ status: 409, json: { message: 'This game changed. Reload before saving.' } });
+      state.game = { ...state.game, version: state.game.version + 1, config: { teamCount: body.teamCount, teams: body.teams } };
+      return route.fulfill({ json: state.game });
+    }
+    if (path === '/api/admin/game/start' && request.method() === 'POST') {
+      const body = request.postDataJSON() as { version: number };
+      if (body.version !== state.game.version) return route.fulfill({ status: 409, json: { message: 'This game changed. Reload before saving.' } });
+      state.game = { ...state.game, version: state.game.version + 1,
+        run: { id: 'run-1', startedAt: new Date().toISOString(), participantCount: 1 } };
+      return route.fulfill({ json: state.game });
+    }
+    if (path === '/api/admin/game/end' && request.method() === 'POST') {
+      state.game = { ...state.game, version: state.game.version + 1, run: null };
+      return route.fulfill({ json: state.game });
+    }
+    if (path === '/api/game' && request.method() === 'GET') {
+      if (state.playerError) return route.fulfill({ status: state.playerError, json: { message: 'Game temporarily unavailable.' } });
+      const result: PlayerGameState = { run: state.game.run ? { id: state.game.run.id,
+        startedAt: state.game.run.startedAt, dialogue: state.game.config.teams[0].dialogue } : null };
+      return route.fulfill({ json: result });
     }
     const data = path === '/api/config' ? { googleSignIn: false, passwordSignIn: true }
       : path === '/api/auth/get-session' ? state.user && { user: state.user, session: {

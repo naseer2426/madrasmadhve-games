@@ -28,6 +28,16 @@ flowchart LR
   hashing's CPU cost on Workers Free. The Worker checks the current D1 role for
   admin API requests, so role changes take effect on existing sessions. Groups
   are user labels; they do not allocate teams yet.
+- D1's singleton `game_state` row stores configuration and the active Team hunt
+  run. Version checks prevent concurrent admin actions from replacing each other.
+  Starting saves team configuration and every assignment in one conditional write.
+  The allocation function accepts participant groups so a future policy can use
+  them without changing the game API. Player responses expose only that user's
+  dialogue. Admin responses expose configuration and the participant count.
+- Game screens poll authenticated endpoints while visible, with request timeouts
+  and retry backoff. Admin snapshots reconcile by version so a delayed poll cannot
+  replace a successful save or control action. Confirmed access loss clears game
+  content. Test and production keep independent game state.
 - Workers Logs stores Worker request logs and application errors.
 
 | Branch | Worker and D1 database | Custom domain |

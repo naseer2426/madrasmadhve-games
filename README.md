@@ -48,6 +48,49 @@ npm exec -- playwright install chromium
 npm run test:ui
 ```
 
+## Team hunt
+
+Admins land on Game and use Users for account access. Game has Control and
+Configuration pages. Set the number of teams, then enter a movie or show name
+and a dialogue for each team. Incomplete configuration can be saved as a draft.
+Every team needs a different name and a dialogue before starting.
+
+Start Team hunt randomly distributes registered players and leaders across the
+teams, with team sizes differing by at most one. There must be at least one
+participant per team. Players see only their assigned dialogue on the existing
+home screen. Assignments survive refreshes and reconnects. People who register
+after the game starts wait for the next run. End Team hunt hides the dialogues.
+Configuration edits apply to the next run.
+
+Visible game screens refresh about every two seconds, with backoff after
+failures and an immediate refresh when the page returns to the foreground.
+Existing content stays visible during temporary failures. Buzzer synchronization
+is outside this implementation.
+
+## Shared test admin
+
+Use this persistent account for admin checks on
+https://test.madrasmadhve-games.com:
+
+| Field | Value |
+| --- | --- |
+| Email | `admin@gmail.com` |
+| Username | `sharedadmin` |
+| Password | `testadmin123` |
+
+Choose Sign in and enter the username and password. The form uses the username,
+not the email. These are public test credentials and grant admin access to test
+data only. Production disables password sign-in.
+
+Reuse this account rather than creating and promoting a temporary admin for each
+check. Leave its credentials, role, and groups unchanged, and sign out afterward.
+Create separate disposable users when a check needs account changes, then clean
+up only those users. Keep real participant data out of test.
+
+This account was provisioned directly in the test database because hosted signup
+reserves its email for Google. It does not require Google sign-in or access to
+the email inbox.
+
 ## Environments
 
 Pushes to each branch deploy through Cloudflare Builds.

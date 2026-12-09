@@ -27,20 +27,22 @@ test('focus refresh preserves an anonymous login draft while the request is pend
   await expect(page.getByLabel('Username', { exact: true })).toHaveValue('unfinished-login');
 });
 
-test('Home and Users use same-document navigation and support back and forward', async ({ page }) => {
+test('admin landing and navigation use same-document routes with back and forward', async ({ page }) => {
   await setup(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Signed in' })).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/game\/control$/);
+  await expect(page.getByRole('heading', { name: 'Game', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Home', exact: true })).toHaveCount(0);
   const requests: string[] = [];
   page.on('request', request => { if (request.isNavigationRequest()) requests.push(request.url()); });
   await page.getByRole('link', { name: 'Users', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Users', exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'Home', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Signed in' })).toBeVisible();
+  await page.getByRole('link', { name: 'Game', exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/game\/control$/);
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Users', exact: true })).toBeVisible();
   await page.goForward();
-  await expect(page.getByRole('heading', { name: 'Signed in' })).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/game\/control$/);
   expect(requests).toEqual([]);
 });
 
