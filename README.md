@@ -48,6 +48,30 @@ npm exec -- playwright install chromium
 npm run test:ui
 ```
 
+## Shared test admin
+
+Use this persistent account for admin checks on
+https://test.madrasmadhve-games.com:
+
+| Field | Value |
+| --- | --- |
+| Email | `admin@gmail.com` |
+| Username | `sharedadmin` |
+| Password | `testadmin123` |
+
+Choose Sign in and enter the username and password. The form uses the username,
+not the email. These are public test credentials and grant admin access to test
+data only. Production disables password sign-in.
+
+Reuse this account rather than creating and promoting a temporary admin for each
+check. Leave its credentials, role, and groups unchanged, and sign out afterward.
+Create separate disposable users when a check needs account changes, then clean
+up only those users. Keep real participant data out of test.
+
+This account was provisioned directly in the test database because hosted signup
+reserves its email for Google. It does not require Google sign-in or access to
+the email inbox.
+
 ## Environments
 
 Pushes to each branch deploy through Cloudflare Builds.
