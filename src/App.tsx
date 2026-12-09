@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, api, auth, type Config, type User } from './account';
-import { GameArtwork } from './GameArtwork';
+import { ParticipantLayout, AccountError } from './ParticipantLayout';
+import { Button } from '@/components/ui/button';
 import { SignIn } from './SignIn';
 import { Users } from './Users';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -77,25 +78,16 @@ export function App() {
 
   const admin = profile?.role === 'admin';
   const directory = admin && path === '/admin/users';
-  if (directory) return <Users key={profile.id} currentId={profile.id} refreshAccount={refresh} />;
+  if (directory) return <Users key={profile.id} currentId={profile.id} refreshAccount={refresh} signOut={signOut} signingOut={busy} accountError={error} />;
   if (admin) return <Games key={profile.id} configuration={path === '/admin/game/configuration'} denied={denied} signOut={signOut} signingOut={busy} accountError={error} />;
-  return <div className="page">
-    <main className={'welcome' + (config?.passwordSignIn ? ' with-password' : '')}>
-      <div className="introduction">
-        <h1 className="wordmark" aria-label="Madras Madhve Games"><span>madras</span><span>madhve</span></h1>
-        <p className="brand-title" aria-hidden="true">Games</p>
-      </div>
-      <div className="artwork-panel"><GameArtwork /></div>
-      <section className="sign-in" aria-label="Account"><div className="sign-in-content">
-        {profile ? <>
-          <TeamHunt key={profile.id} denied={denied} leader={profile.role === 'leader'} />
-          <p className="identity">Signed in as {profile.email}</p>
-          <button className="google-button" disabled={busy} onClick={signOut}>{busy ? 'Signing out…' : 'Sign out'}</button>
-        </> : config ? <SignIn config={config} onSuccess={refresh} />
-          : !error && <p role="status">Loading your account…</p>}
-        {error && <><p className="error" role="alert">{error}</p>
-          {!profile && <button className="retry" onClick={refresh}>Try again</button>}</>}
-      </div></section>
-    </main>
-  </div>;
+  return <ParticipantLayout passwordSignIn={Boolean(config?.passwordSignIn)}>
+    {profile ? <>
+      <TeamHunt key={profile.id} denied={denied} leader={profile.role === 'leader'} />
+      <p className="mb-6 text-xs leading-[1.7] text-secondary wrap-anywhere">Signed in as {profile.email}</p>
+      <Button variant="welcome" size="welcome" disabled={busy} onClick={signOut}>{busy ? 'Signing out…' : 'Sign out'}</Button>
+    </> : config ? <SignIn config={config} onSuccess={refresh} />
+      : !error && <p role="status">Loading your account…</p>}
+    {error && <><AccountError>{error}</AccountError>
+      {!profile && <Button variant="outline" className="mt-2 text-primary" onClick={refresh}>Try again</Button>}</>}
+  </ParticipantLayout>;
 }

@@ -2,6 +2,46 @@ import { test, expect, type Page } from '@playwright/test';
 
 import { admin, setup } from './fixtures';
 
+for (const width of [320, 390, 690, 691, 1366]) {
+  test(`game header keeps navigation and sign-out aligned at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 860 });
+    await setup(page);
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/api/auth/sign-out', async route => {
+      await pending;
+      await route.fulfill({ status: 503, json: { message: 'Sign-out temporarily unavailable.' } });
+    });
+    async function checkAlignment(label: string) {
+      const nav = await page.getByRole('navigation', { name: 'Main navigation' }).boundingBox();
+      const button = await page.getByRole('button', { name: label, exact: true }).boundingBox();
+      expect(nav).not.toBeNull();
+      expect(button).not.toBeNull();
+      expect(Math.abs(nav!.y + nav!.height / 2 - button!.y - button!.height / 2)).toBeLessThan(1);
+      const lastLink = await page.getByRole('link', { name: 'Game', exact: true }).boundingBox();
+      expect(lastLink!.x + lastLink!.width).toBeLessThanOrEqual(button!.x);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+    await page.goto('/admin/game/control');
+    await page.getByRole('heading', { name: 'Team hunt', exact: true }).waitFor();
+    await checkAlignment('Sign out');
+    await page.getByRole('link', { name: 'Configuration', exact: true }).click();
+    await page.getByLabel('Movie or show').first().waitFor();
+    await checkAlignment('Sign out');
+    if (width === 390 || width === 1366) {
+      await page.screenshot({ path: `.artifacts/review/header-local-${width}.png`, fullPage: true });
+    }
+    await page.getByRole('link', { name: 'Users', exact: true }).click();
+    await page.getByRole('searchbox', { name: 'Search users' }).waitFor();
+    await checkAlignment('Sign out');
+    await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Signing out…', exact: true })).toBeDisabled();
+    await checkAlignment('Signing out…');
+    release();
+    await expect(page.getByRole('alert')).toContainText("Couldn't sign out.");
+  });
+}
+
 async function holdRefresh(page: Page, state: Awaited<ReturnType<typeof setup>>) {
   let release!: () => void;
   state.hold = new Promise<void>(resolve => { release = resolve; });
@@ -58,7 +98,7 @@ test('background refresh preserves directory filters and an unsaved access edito
   await expect(page.getByText('Loading your account…')).toHaveCount(0);
   await release();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByRole('searchbox')).toHaveValue('Test Admin');
+  await expect(page.getByRole('searchbox', { includeHidden: true })).toHaveValue('Test Admin');
   await expect(page.getByLabel('Groups', { exact: true })).toHaveValue('Unsaved group');
 });
 

@@ -1,13 +1,15 @@
 import { useEffect, useEffectEvent, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, type Role, type User } from './account';
-import './directory.css';
-import { Link } from 'react-router-dom';
-import { AdminNav } from './AdminNav';
+import { AdminLayout, type AdminLayoutProps } from './AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { NativeSelect } from '@/components/ui/native-select';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Card } from '@/components/ui/card';
+import { Alert } from '@/components/ui/alert';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 const roleNames = { admin: 'Admin', leader: 'Leader', player: 'Player' };
 
@@ -16,16 +18,17 @@ function RoleBadge({ role }: { role: Role }) {
   return <Badge variant="secondary" className={colors[role]}>{roleNames[role]}</Badge>;
 }
 
-function Avatar({ name }: { name: string }) {
+function InitialsAvatar({ name }: { name: string }) {
   const words = name.trim().split(/\s+/);
   const initials = [words[0], ...(words.length > 1 ? [words[words.length - 1]] : [])]
     .map(word => Array.from(word)[0]).join('').toUpperCase();
-  return <span className={'avatar tone-' + ((name.codePointAt(0) || 0) % 4)} aria-hidden="true">{initials}</span>;
+  const tones = ['bg-secondary text-olive', 'bg-[#eeefe6] text-foreground', 'bg-[#eaece0] text-olive', 'bg-lilac text-primary'];
+  return <Avatar className="size-10 rounded-xl after:hidden" aria-hidden="true"><AvatarFallback className={'rounded-xl text-base font-bold ' + tones[(name.codePointAt(0) || 0) % 4]}>{initials}</AvatarFallback></Avatar>;
 }
 
 function Person({ user }: { user: User }) {
-  return <div className="person flex min-w-0 items-center gap-3 wrap-anywhere">
-    <Avatar name={user.name} />
+  return <div className="max-nav:col-span-2 flex min-w-0 items-center gap-3 wrap-anywhere">
+    <InitialsAvatar name={user.name} />
     <div className="min-w-0"><strong>{user.name}</strong><small>{user.email}</small>
       {user.username && <small>@{user.username}</small>}
     </div>
@@ -39,18 +42,12 @@ function accessDenied(err: unknown): err is ApiError {
 function AccessEditor({ user, suggestions, close, saved, reload, denied }: {
   user: User; suggestions: string[]; close: () => void; saved: (user: User) => void; reload: () => void; denied: (message: string) => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const [role, setRole] = useState(user.role);
   const [groups, setGroups] = useState(user.groups);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [stale, setStale] = useState(false);
-  useEffect(() => {
-    const node = dialog.current!;
-    node.showModal();
-    return () => node.close();
-  }, []);
   const label = draft.trim();
   const nextGroups = label && !groups.includes(label) ? [...groups, label] : groups;
   function add() {
@@ -73,9 +70,12 @@ function AccessEditor({ user, suggestions, close, saved, reload, denied }: {
       setError(err instanceof Error ? err.message : 'Could not save changes. Try again.');
     } finally { setBusy(false); }
   }
-  return <dialog ref={dialog} aria-labelledby="edit-title" onCancel={e => { e.preventDefault(); if (!busy) close(); }}>
+  return <Dialog open onOpenChange={open => { if (!open && !busy) close(); }}>
+    <DialogContent showCloseButton={false} className="[&_small]:block [&_small]:text-[.833333em] [&_small]:leading-[1.45] [&_small]:text-muted-foreground"
+      onInteractOutside={event => event.preventDefault()} onEscapeKeyDown={event => { if (busy) event.preventDefault(); }} onCloseAutoFocus={event => event.preventDefault()}>
+    <DialogDescription className="sr-only">Change the role and groups for {user.name}.</DialogDescription>
     <header className="flex items-center justify-between border-b border-border px-5 py-2">
-      <h2 id="edit-title">Edit access</h2>
+      <DialogTitle className="text-[1.2rem] leading-[normal] font-bold tracking-[-.035em]">Edit access</DialogTitle>
       <Button variant="ghost" size="icon" disabled={busy} onClick={close} aria-label="Close editor">×</Button>
     </header>
     <div className="bg-muted px-5 py-4"><Person user={user} /></div>
@@ -100,17 +100,20 @@ function AccessEditor({ user, suggestions, close, saved, reload, denied }: {
           <Button variant="secondary" size="sm" className="max-w-full wrap-anywhere" key={g} type="button" aria-label={'Remove ' + g}
             onClick={() => setGroups(groups.filter(v => v !== g))}>{g} ×</Button>)}</div>
       </fieldset>
-      {error && <p role="alert" className="px-5 pb-4 text-destructive">{error}</p>}
+      {error && <Alert variant="destructive" className="rounded-none border-0 px-5 pt-0 pb-4 text-base">{error}</Alert>}
       <footer className="flex flex-wrap justify-end gap-2 border-t border-border p-4">
         <Button variant="outline" disabled={busy} type="button" onClick={close}>Cancel</Button>
         {stale ? <Button type="button" onClick={reload}>Reload user details</Button> :
           <Button disabled={busy} type="submit">{busy ? 'Saving…' : 'Save changes'}</Button>}
       </footer>
     </form>
-  </dialog>;
+    </DialogContent>
+  </Dialog>;
 }
 
-export function Users({ currentId, refreshAccount }: { currentId: string; refreshAccount: () => void }) {
+const directoryRow = 'grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 border-t border-border px-4 py-3.5 nav:grid-cols-[minmax(0,1.4fr)_minmax(74px,.43fr)_minmax(0,1fr)_52px] nav:gap-[18px] nav:px-6 nav:py-[15px]';
+
+export function Users({ currentId, refreshAccount, ...layout }: { currentId: string; refreshAccount: () => void } & Omit<AdminLayoutProps, 'children'>) {
   const editTrigger = useRef<HTMLButtonElement>(null);
   const filterControl = useRef<HTMLSelectElement>(null);
   const [reloadAttempt, setReloadAttempt] = useState(0);
@@ -167,16 +170,12 @@ export function Users({ currentId, refreshAccount }: { currentId: string; refres
       (button?.isConnected && !button.disabled ? button : filterControl.current)?.focus();
     });
   }
-  return <div className="admin-ui access-directory"><header className="mast"><div className="mast-inner">
-    <Link className="brand" to="/"><img src="/favicon.svg" width="32" height="32" alt="" />Madras Madhve Games</Link>
-    <AdminNav />
-  </div></header>
-  <main className="directory-content"><h1>Users</h1><p className="mt-2 mb-6 text-muted-foreground">Manage account roles and groups.</p>
-    {error && <div role="alert" className="mb-4 flex flex-wrap items-center gap-3 rounded-lg bg-card p-4 text-destructive">
+  return <AdminLayout {...layout}><h1>Users</h1><p className="mt-2 mb-6 text-muted-foreground">Manage account roles and groups.</p>
+    {error && <Alert variant="destructive" className="mb-4 flex flex-wrap items-center gap-3 p-4 text-base">
       {error} <Button variant="outline" onClick={reload}>Reload users</Button>
-    </div>}
+    </Alert>}
     {!data && loading && <p role="status">Loading users…</p>}
-    {data && <section className="overflow-hidden rounded-xl border border-border bg-card shadow-sm" aria-label="User directory">
+    {data && <Card className="overflow-hidden shadow-sm" role="region" aria-label="User directory">
       <div className="flex flex-wrap items-center justify-between gap-4 p-4 md:px-6">
         <div className="flex items-center gap-3"><h2>Directory</h2><Badge variant="secondary">{data.total}</Badge></div>
         <div className="flex w-full items-center gap-2 md:w-auto">
@@ -187,19 +186,19 @@ export function Users({ currentId, refreshAccount }: { currentId: string; refres
           </NativeSelect>
         </div>
       </div>
-      {message && <p role="status" className="bg-secondary px-6 py-3 text-foreground wrap-anywhere">{message}</p>}
-      <div className="directory-row column-head" aria-hidden="true"><span>Name and contact</span><span>Role</span><span>Groups</span></div>
-      <ul className="m-0 list-none p-0">{visible.map(u => <li className="directory-row" key={u.id}>
+      {message && <Alert role="status" className="rounded-none border-0 bg-secondary px-6 py-3 text-base text-foreground wrap-anywhere">{message}</Alert>}
+      <div className={directoryRow + " hidden bg-muted py-2.5 text-[.8rem] font-bold text-muted-foreground nav:grid nav:py-2.5"} aria-hidden="true"><span>Name and contact</span><span>Role</span><span>Groups</span></div>
+      <ul className="m-0 list-none p-0">{visible.map(u => <li className={directoryRow} key={u.id}>
         <Person user={u} />
         <RoleBadge role={u.role} />
-        <div className="row-groups flex min-w-0 flex-wrap items-center gap-1">{u.groups.length ? u.groups.map(g =>
+        <div className="max-nav:col-start-2 max-nav:col-end-[-1] flex min-w-0 flex-wrap items-center gap-1">{u.groups.length ? u.groups.map(g =>
           <Badge key={g} variant="outline" className="h-auto max-w-full rounded-md whitespace-normal wrap-anywhere">{g}</Badge>) : <small>No groups</small>}</div>
-        <Button variant="outline" size="sm" className="edit" disabled={loading} aria-label={'Edit ' + u.name}
+        <Button variant="outline" size="sm" className="max-nav:col-start-3 max-nav:row-start-1" disabled={loading} aria-label={'Edit ' + u.name}
           onClick={event => { editTrigger.current = event.currentTarget; setEditing(u); setMessage(''); }}>Edit</Button>
       </li>)}</ul>
       {!visible.length && <div className="px-6 py-4">{users.length ? <>No matching users. <Button variant="link" onClick={() => { setQuery(''); setFilter(''); }}>Clear filters</Button></> : 'No users have registered yet.'}</div>}
-    </section>}
+    </Card>}
     {editing && <AccessEditor user={editing} suggestions={[...new Set(users.flatMap(u => u.groups))].sort()}
       close={() => { setEditing(null); restoreFocus(); }} saved={saved} reload={reload} denied={denied} />}
-  </main></div>;
+  </AdminLayout>;
 }
