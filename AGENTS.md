@@ -12,8 +12,8 @@
 - Use [frontend-design](.agents/skills/frontend-design/SKILL.md) for UI copy.
 - Apply [unslop](.agents/skills/unslop/SKILL.md) to documentation and replies.
 
-Keep this file limited to lasting, non-obvious decisions. Track unfinished work
-in `docs/pending-tasks.md` and remove completed items.
+Keep this file limited to lasting, non-obvious decisions. Follow the current
+phase and scope in [project status](docs/project-status.md).
 
 ## Contribution philosophy
 
@@ -26,7 +26,8 @@ inferred from the code. Do not record every small decision.
 
 Make testing and verification evidence easy for humans to review in each PR.
 UI changes must include screenshots from deployed test in the PR showing affected
-screens on phones and, where supported, laptops.
+screens on phones and, where supported, laptops. Upload review media as GitHub
+PR attachments; keep generated captures out of Git.
 Show what was checked, the results, and any limitations. A PR marked ready for
 human review must be safe to merge. Resolve failing checks and known issues
 before requesting review.

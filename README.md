@@ -58,4 +58,4 @@ Pushes to each branch deploy through Cloudflare Builds.
 | `main` | https://madrasmadhve-games.com |
 
 See [architecture](docs/architecture.md), [deployment](docs/deployment.md),
-[contributing](CONTRIBUTING.md), and [pending tasks](docs/pending-tasks.md).
+[contributing](CONTRIBUTING.md), and [project status](docs/project-status.md).

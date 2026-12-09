@@ -38,3 +38,29 @@ reports them. Verification here must demonstrate the behavior, not repeat CI sta
 For documentation changes, link to the rendered document and check its links
 and consistency with the contribution instructions. Do not invent runtime
 verification for a change that has no runtime behavior.
+
+## Review media
+
+Keep screenshots and recordings used only for review out of Git. Capture them in
+ignored `.artifacts/review/`, then upload them directly to the PR. Product assets
+that the application actually uses still belong in the repository.
+
+GitHub CLI can upload media and replace local Markdown image references with
+GitHub-hosted attachment URLs:
+
+```sh
+gh pr edit PR_NUMBER --body-file /tmp/pr-body.md \
+  --attach .artifacts/review/users-mobile.png \
+  --attach .artifacts/review/users-desktop.png
+```
+
+Use those same local paths in the body, for example
+`![Phone directory](.artifacts/review/users-mobile.png)`. Repeat `--attach` for
+additional images or videos. Uploads through the GitHub PR editor work too.
+See [GitHub CLI attachments](https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli).
+
+For evidence captured by an Actions workflow, an artifact with a short retention
+period is another option. Link the artifact and its expiry in the PR. Deployed
+app evidence remains required; local CI screenshots do not replace it. Record
+small structured results, tested commit/version, and attachment URLs without
+committing the image files themselves.

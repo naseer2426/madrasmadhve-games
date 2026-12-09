@@ -1,5 +1,8 @@
 # Frontend conventions
 
+Follow the current phase in [project status](project-status.md). During Phase 1,
+keep pages consistent with the login color scheme and focus on functionality.
+
 Use React Router for application navigation and shadcn/ui with Tailwind for new
 application controls. Reuse components from `src/components/ui` before adding
 custom controls. Keep shared control styles and semantic tokens in one place;

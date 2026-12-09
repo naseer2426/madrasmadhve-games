@@ -12,7 +12,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 const roleNames = { admin: 'Admin', leader: 'Leader', player: 'Player' };
 
 function RoleBadge({ role }: { role: Role }) {
-  const colors = { admin: 'bg-purple-100 text-purple-900', leader: 'bg-emerald-100 text-emerald-900', player: 'bg-blue-100 text-blue-900' };
+  const colors = { admin: 'bg-primary/10 text-primary', leader: 'bg-secondary text-foreground', player: 'bg-muted text-muted-foreground' };
   return <Badge variant="secondary" className={colors[role]}>{roleNames[role]}</Badge>;
 }
 
@@ -187,7 +187,7 @@ export function Users({ currentId, refreshAccount }: { currentId: string; refres
           </NativeSelect>
         </div>
       </div>
-      {message && <p role="status" className="bg-emerald-50 px-6 py-3 text-emerald-900 wrap-anywhere">{message}</p>}
+      {message && <p role="status" className="bg-secondary px-6 py-3 text-foreground wrap-anywhere">{message}</p>}
       <div className="directory-row column-head" aria-hidden="true"><span>Name and contact</span><span>Role</span><span>Groups</span></div>
       <ul className="m-0 list-none p-0">{visible.map(u => <li className="directory-row" key={u.id}>
         <Person user={u} />

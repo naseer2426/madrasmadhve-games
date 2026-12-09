@@ -33,28 +33,28 @@
   },
   "fixtureSetup": "Eight accounts registered through the hosted API and one through the hosted registration form. The initial administrator was promoted by a remote test D1 update restricted to its new ID and email. The remaining access changes used the hosted admin API or browser form. The fixtures remain in test.",
   "artifactPaths": [
-    "docs/screenshots/password-login-desktop.png",
-    "docs/screenshots/password-register-desktop.png",
-    "docs/screenshots/password-register-mobile.png",
-    "docs/screenshots/password-login-mobile.png",
-    "docs/screenshots/users-player-home.png",
-    "docs/screenshots/users-desktop.png",
-    "docs/screenshots/users-edit-desktop.png",
-    "docs/screenshots/users-mobile.png",
-    "docs/screenshots/users-edit-mobile.png",
-    "docs/screenshots/users-stale-mobile.png"
+    "https://github.com/user-attachments/assets/1c157902-bcb9-46a1-bba0-3d173dd2a780",
+    "https://github.com/user-attachments/assets/508645cd-9ff0-40fd-ad90-4a05d1c84499",
+    "https://github.com/user-attachments/assets/fc01d0ee-a6d9-459b-8169-aa7b0ba00999",
+    "https://github.com/user-attachments/assets/972b997a-aa23-409a-85be-972c5a0f5648",
+    "https://github.com/user-attachments/assets/0897f25a-5dc1-459d-8a6f-b15a91cd21c9",
+    "https://github.com/user-attachments/assets/f036a088-531f-4977-971a-c0d67cc72618",
+    "https://github.com/user-attachments/assets/0614b582-9cb2-479a-837c-29c51b331c9a",
+    "https://github.com/user-attachments/assets/35dc88bb-58c5-4254-97ed-3e03eb725d23",
+    "https://github.com/user-attachments/assets/df83b196-d83a-445c-8439-6b140cf6dbb6",
+    "https://github.com/user-attachments/assets/97078266-8dfa-40d7-a6b5-4f4c5011dce3"
   ],
   "artifactDetails": {
-    "docs/screenshots/password-login-desktop.png": "Username sign-in form at the laptop viewport.",
-    "docs/screenshots/password-login-mobile.png": "Username sign-in form at the phone viewport.",
-    "docs/screenshots/password-register-desktop.png": "Registration form at the laptop viewport, scrolled to show the form.",
-    "docs/screenshots/password-register-mobile.png": "Registration form at the phone viewport, scrolled to show the form.",
-    "docs/screenshots/users-desktop.png": "Admin directory filtered to disposable Verification accounts at the laptop viewport.",
-    "docs/screenshots/users-mobile.png": "Admin directory filtered to disposable Verification accounts at the phone viewport.",
-    "docs/screenshots/users-edit-desktop.png": "Access editor for the verification fixture at the laptop viewport.",
-    "docs/screenshots/users-edit-mobile.png": "Access editor for the verification fixture at the phone viewport.",
-    "docs/screenshots/users-stale-mobile.png": "Conflict message and reload action after an HTTP 409 at the phone viewport.",
-    "docs/screenshots/users-player-home.png": "Signed-in player after opening the direct Users route, with no Users navigation."
+    "https://github.com/user-attachments/assets/1c157902-bcb9-46a1-bba0-3d173dd2a780": "Username sign-in form at the laptop viewport.",
+    "https://github.com/user-attachments/assets/972b997a-aa23-409a-85be-972c5a0f5648": "Username sign-in form at the phone viewport.",
+    "https://github.com/user-attachments/assets/508645cd-9ff0-40fd-ad90-4a05d1c84499": "Registration form at the laptop viewport, scrolled to show the form.",
+    "https://github.com/user-attachments/assets/fc01d0ee-a6d9-459b-8169-aa7b0ba00999": "Registration form at the phone viewport, scrolled to show the form.",
+    "https://github.com/user-attachments/assets/f036a088-531f-4977-971a-c0d67cc72618": "Admin directory filtered to disposable Verification accounts at the laptop viewport.",
+    "https://github.com/user-attachments/assets/35dc88bb-58c5-4254-97ed-3e03eb725d23": "Admin directory filtered to disposable Verification accounts at the phone viewport.",
+    "https://github.com/user-attachments/assets/0614b582-9cb2-479a-837c-29c51b331c9a": "Access editor for the verification fixture at the laptop viewport.",
+    "https://github.com/user-attachments/assets/df83b196-d83a-445c-8439-6b140cf6dbb6": "Access editor for the verification fixture at the phone viewport.",
+    "https://github.com/user-attachments/assets/97078266-8dfa-40d7-a6b5-4f4c5011dce3": "Conflict message and reload action after an HTTP 409 at the phone viewport.",
+    "https://github.com/user-attachments/assets/0897f25a-5dc1-459d-8a6f-b15a91cd21c9": "Signed-in player after opening the direct Users route, with no Users navigation."
   },
   "limitations": [
     "Reserved password signup returns 403 for an unregistered protected email and 422 if the email already has an account. Both rejected requests without creating an account or session.",
@@ -888,5 +888,6 @@
         "issuedSessionCookie": false
       }
     ]
-  }
+  },
+  "artifactStorage": "GitHub PR attachments; review image binaries are not versioned."
 }
