@@ -58,10 +58,10 @@ const createUser = async (role = 'player') => {
 };
 
 const configBody = (version, teams) => ({ version, teamCount: teams.length, teams });
-const teamsWith = (count, { prefix = 'Team', dialoguePrefix = 'Welcome' } = {}) =>
+const teamsWith = (count, { prefix = 'Team', dialoguePrefix = 'Welcome', dialogueCount = 10 } = {}) =>
   Array.from({ length: count }, (_, index) => ({
     name: `${prefix} ${index + 1}`,
-    dialogue: `${dialoguePrefix} ${index + 1}`,
+    dialogues: Array.from({ length: dialogueCount }, (_, line) => `${dialoguePrefix} ${index + 1}.${line + 1}`),
   }));
 
 before(async () => {
@@ -79,7 +79,7 @@ beforeEach(async () => {
   await db.prepare('DELETE FROM session').run();
   await db.prepare('DELETE FROM user').run();
   await db.prepare("UPDATE game_state SET version = 0, config = ?, run = NULL WHERE id = 1")
-    .bind(JSON.stringify({ teamCount: 4, teams: Array.from({ length: 4 }, () => ({ name: '', dialogue: '' })) }))
+    .bind(JSON.stringify({ teamCount: 4, teams: Array.from({ length: 4 }, () => ({ name: '', dialogues: [] })) }))
     .run();
 });
 
@@ -107,10 +107,12 @@ test('game endpoints restrict admin access and mutations require a session and t
   assert.equal((await request('/api/admin/game/config', { method: 'PUT', body })).status, 401);
 });
 
-test('admin can save incomplete drafts but start validates team names and dialogue', async () => {
+test('admin can save incomplete drafts but start validates team names and dialogue pools', async () => {
   const admin = await createUser('admin');
+  await createUser();
+  await createUser();
   const state = await (await request('/api/admin/game', { cookieHeader: admin.cookie })).json();
-  const draft = [{ name: '  ', dialogue: '' }, { name: 'Second', dialogue: 'Ready' }];
+  const draft = [{ name: '  ', dialogues: ['', '  '] }, { name: 'Second', dialogues: ['Ready'] }];
   const saved = await request('/api/admin/game/config', {
     method: 'PUT', body: configBody(state.version, draft), cookieHeader: admin.cookie,
   });
@@ -123,7 +125,7 @@ test('admin can save incomplete drafts but start validates team names and dialog
   });
   assert.equal(invalidStart.status, 400, await invalidStart.clone().text());
 
-  const duplicateNames = [{ name: 'Same', dialogue: 'A' }, { name: ' same ', dialogue: 'B' }];
+  const duplicateNames = [{ name: 'Same', dialogues: ['A'] }, { name: ' same ', dialogues: ['B'] }];
   const duplicateSave = await request('/api/admin/game/config', {
     method: 'PUT', body: configBody(savedState.version, duplicateNames), cookieHeader: admin.cookie,
   });
@@ -134,9 +136,26 @@ test('admin can save incomplete drafts but start validates team names and dialog
   });
   assert.equal(duplicateStart.status, 400);
 
+  const duplicateLines = [{ name: 'First', dialogues: [' Line ', 'Line'] }, { name: 'Second', dialogues: ['Other'] }];
+  const duplicateLineSave = await request('/api/admin/game/config', {
+    method: 'PUT', body: configBody(duplicateState.version, duplicateLines), cookieHeader: admin.cookie,
+  });
+  assert.equal(duplicateLineSave.status, 200, await duplicateLineSave.clone().text());
+  const duplicateLineState = await duplicateLineSave.json();
+  const duplicateLineStart = await request('/api/admin/game/start', {
+    method: 'POST', body: { version: duplicateLineState.version }, cookieHeader: admin.cookie,
+  });
+  assert.equal(duplicateLineStart.status, 200, await duplicateLineStart.clone().text());
+  const running = await (await request('/api/admin/game', { cookieHeader: admin.cookie })).json();
+  const endedDuplicateRun = await request('/api/admin/game/end', {
+    method: 'POST', body: { version: running.version }, cookieHeader: admin.cookie,
+  });
+  assert.equal(endedDuplicateRun.status, 200, await endedDuplicateRun.clone().text());
+
   for (const teams of [
-    [{ name: 'A'.repeat(101), dialogue: 'Text' }],
-    [{ name: 'Valid', dialogue: 'D'.repeat(2001) }],
+    [{ name: 'A'.repeat(101), dialogues: ['Text'] }],
+    [{ name: 'Valid', dialogues: ['D'.repeat(2001)] }],
+    [{ name: 'Valid', dialogues: Array(101).fill('Line') }],
   ]) {
     const latest = await (await request('/api/admin/game', { cookieHeader: admin.cookie })).json();
     const response = await request('/api/admin/game/config', {
@@ -170,15 +189,22 @@ test('start assigns balanced stable teams and player responses reveal only assig
     assert.equal(response.status, 200, await response.clone().text());
     const payload = await response.json();
     assert.equal(payload.run.id, started.run.id);
-    assert.ok(teams.some((team) => team.dialogue === payload.run.dialogue));
+    assert.ok(teams.some((team) => team.dialogues.includes(payload.run.dialogue)));
     assert.equal(Object.hasOwn(payload.run, 'team'), false);
     assert.equal(Object.hasOwn(payload.run, 'teamName'), false);
-    assert.doesNotMatch(JSON.stringify(payload), /Secret team|Private line [^" ]*\s[1-3]/);
+    assert.doesNotMatch(JSON.stringify(payload), /Secret team/);
+    for (const team of teams) {
+      for (const dialogue of team.dialogues) {
+        if (dialogue !== payload.run.dialogue) assert.equal(JSON.stringify(payload).includes(JSON.stringify(dialogue)), false);
+      }
+    }
     playerStates.push([user, payload]);
   }
-  const counts = new Map(teams.map((team) => [team.dialogue, 0]));
-  for (const [, payload] of playerStates) counts.set(payload.run.dialogue, counts.get(payload.run.dialogue) + 1);
-  assert.ok(Math.max(...counts.values()) - Math.min(...counts.values()) <= 1);
+  const assignedLines = playerStates.map(([, payload]) => payload.run.dialogue);
+  assert.equal(new Set(assignedLines).size, playerStates.length);
+  const teamCounts = teams.map((team) => assignedLines.filter((line) => team.dialogues.includes(line)).length);
+  assert.ok(Math.max(...teamCounts) - Math.min(...teamCounts) <= 1);
+  for (const team of teams) assert.ok(teamCounts[teams.indexOf(team)] <= team.dialogues.length);
 
   const refreshed = await request('/api/game', { cookieHeader: players[0].cookie });
   assert.deepEqual(await refreshed.json(), playerStates[0][1]);
@@ -197,7 +223,7 @@ test('config edits do not change active run snapshots; concurrent starts and sta
   const player = await createUser();
   await createUser();
   const firstState = await (await request('/api/admin/game', { cookieHeader: admin.cookie })).json();
-  const firstTeams = teamsWith(2, { prefix: 'Original', dialoguePrefix: 'Original dialogue' });
+  const firstTeams = teamsWith(2, { prefix: 'Original', dialoguePrefix: 'Original dialogue', dialogueCount: 2 });
   const firstSave = await request('/api/admin/game/config', {
     method: 'PUT', body: configBody(firstState.version, firstTeams), cookieHeader: admin.cookie,
   });
@@ -218,7 +244,7 @@ test('config edits do not change active run snapshots; concurrent starts and sta
   assert.equal(updated.status, 200, await updated.clone().text());
   const playerRun = await (await request('/api/game', { cookieHeader: player.cookie })).json();
   assert.equal(playerRun.run.id, startedRun.id);
-  assert.ok(firstTeams.some((team) => team.dialogue === playerRun.run.dialogue));
+  assert.ok(firstTeams.some((team) => team.dialogues.includes(playerRun.run.dialogue)));
 
   const staleConfig = await request('/api/admin/game/config', {
     method: 'PUT', body: configBody(saveResult.version, firstTeams), cookieHeader: admin.cookie,
@@ -256,5 +282,107 @@ test('start rejects an empty participant set and enforces team count bounds', as
       method: 'PUT', body: { version: latest.version, teamCount: count, teams: [] }, cookieHeader: admin.cookie,
     });
     assert.equal(response.status, 400, await response.clone().text());
+  }
+});
+
+test('short dialogue pools reuse lines and uneven pools fit their dialogue capacity', async () => {
+  const admin = await createUser('admin');
+  const players = await Promise.all(Array.from({ length: 8 }, () => createUser()));
+  const initial = await (await request('/api/admin/game', { cookieHeader: admin.cookie })).json();
+  const shortPools = [
+    { name: 'One', dialogues: ['Only line'] },
+    { name: 'Seven', dialogues: ['Only line', 'Seven line 1', 'Seven line 2'] },
+  ];
+  const saveShort = await request('/api/admin/game/config', {
+    method: 'PUT', body: configBody(initial.version, shortPools), cookieHeader: admin.cookie,
+  });
+  assert.equal(saveShort.status, 200, await saveShort.clone().text());
+  const shortState = await saveShort.json();
+  const shortStart = await request('/api/admin/game/start', {
+    method: 'POST', body: { version: shortState.version }, cookieHeader: admin.cookie,
+  });
+  assert.equal(shortStart.status, 200, await shortStart.clone().text());
+  const reusedRun = (await (await request('/api/admin/game', { cookieHeader: admin.cookie })).json()).run;
+  assert.equal(reusedRun.reusedDialogueCount, 5);
+  const reusedLines = [];
+  for (const player of players) reusedLines.push((await (await request('/api/game', { cookieHeader: player.cookie })).json()).run.dialogue);
+  const reuseCounts = [...new Set(reusedLines)].map((line) => reusedLines.filter((item) => item === line).length);
+  assert.equal(new Set(reusedLines).size, 3);
+  assert.ok(Math.max(...reuseCounts) - Math.min(...reuseCounts) <= 1);
+
+  const afterShortRun = await (await request('/api/admin/game', { cookieHeader: admin.cookie })).json();
+  const ended = await request('/api/admin/game/end', {
+    method: 'POST', body: { version: afterShortRun.version }, cookieHeader: admin.cookie,
+  });
+  assert.equal(ended.status, 200, await ended.clone().text());
+
+  const exactPools = [
+    { name: 'One', dialogues: ['Only line'] },
+    { name: 'Seven', dialogues: Array.from({ length: 7 }, (_, i) => `Seven line ${i + 1}`) },
+  ];
+  const current = await (await request('/api/admin/game', { cookieHeader: admin.cookie })).json();
+  const saveExact = await request('/api/admin/game/config', {
+    method: 'PUT', body: configBody(current.version, exactPools), cookieHeader: admin.cookie,
+  });
+  assert.equal(saveExact.status, 200, await saveExact.clone().text());
+  const exactState = await saveExact.json();
+  const started = await request('/api/admin/game/start', {
+    method: 'POST', body: { version: exactState.version }, cookieHeader: admin.cookie,
+  });
+  assert.equal(started.status, 200, await started.clone().text());
+  const dialogues = [];
+  for (const player of players) {
+    const payload = await (await request('/api/game', { cookieHeader: player.cookie })).json();
+    dialogues.push(payload.run.dialogue);
+  }
+  assert.equal(new Set(dialogues).size, 8);
+  assert.equal(dialogues.filter((line) => exactPools[0].dialogues.includes(line)).length, 1);
+  assert.equal(dialogues.filter((line) => exactPools[1].dialogues.includes(line)).length, 7);
+});
+
+test('migration converts legacy dialogue values and preserves active run snapshots', async () => {
+  const legacy = new Miniflare(convertV4MiniflareOptions(options));
+  try {
+    const legacyDB = await legacy.getD1Database('DB');
+    const migrations = readdirSync('migrations').filter((name) => name.endsWith('.sql')).sort();
+    const beforeDialoguePools = migrations.filter((name) => Number(name.slice(0, 4)) < 5);
+    for (const migration of beforeDialoguePools) {
+      for (const statement of readFileSync(`migrations/${migration}`, 'utf8').split(';').filter((item) => item.trim()))
+        await legacyDB.prepare(statement).run();
+    }
+    const now = Date.now();
+    await legacyDB.prepare('INSERT INTO user (id, name, email, email_verified, image, created_at, updated_at, username, display_username, role, groups, access_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind('legacy-admin', 'Legacy Admin', 'legacy-admin@example.com', 1, null, now, now, 'legacyadmin', 'legacyadmin', 'admin', '[]', 0).run();
+    await legacyDB.prepare('INSERT INTO session (id, expires_at, token, created_at, updated_at, ip_address, user_agent, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind('legacy-admin-session', now + 86400000, 'legacy-admin-token', now, now, null, null, 'legacy-admin').run();
+    const legacyConfig = { teamCount: 2, teams: [{ name: 'First', dialogue: 'Old line one' }, { name: 'Second', dialogue: 'Old line two' }] };
+    const run = { id: 'legacy-run', startedAt: '2026-01-01T00:00:00.000Z', assignments: [{ userId: 'legacy-player', dialogue: 'Old line one' }, { userId: 'legacy-player-2', dialogue: 'Old line one' }] };
+    await legacyDB.prepare('UPDATE game_state SET version = 7, config = ?, run = ? WHERE id = 1')
+      .bind(JSON.stringify(legacyConfig), JSON.stringify(run)).run();
+    const migration = migrations.find((name) => Number(name.slice(0, 4)) === 5);
+    assert.ok(migration, 'expected migration 0005 to exist');
+    for (const statement of readFileSync(`migrations/${migration}`, 'utf8').split(';').filter((item) => item.trim()))
+      await legacyDB.prepare(statement).run();
+    const result = await legacyDB.prepare('SELECT version, config, run FROM game_state WHERE id = 1').first();
+    assert.equal(result.version, 8);
+    assert.deepEqual(JSON.parse(result.config), {
+      teamCount: 2,
+      teams: [
+        { name: 'First', dialogue: 'Old line one', dialogues: ['Old line one'] },
+        { name: 'Second', dialogue: 'Old line two', dialogues: ['Old line two'] },
+      ],
+    });
+    assert.deepEqual(JSON.parse(result.run), run);
+    const active = await legacy.dispatchFetch(origin + '/api/admin/game', { headers: { Cookie: cookie('legacy-admin-token') } });
+    assert.equal((await active.json()).run.reusedDialogueCount, 1);
+
+    await legacyDB.prepare('UPDATE game_state SET config = ?, run = NULL WHERE id = 1')
+      .bind(JSON.stringify({ teamCount: 1, teams: [{ name: 'Legacy API', dialogue: 'Legacy only' }] })).run();
+    const read = await legacy.dispatchFetch(origin + '/api/admin/game', { headers: { Cookie: cookie('legacy-admin-token') } });
+    assert.equal(read.status, 200, await read.clone().text());
+    const apiState = await read.json();
+    assert.deepEqual(apiState.config.teams, [{ name: 'Legacy API', dialogues: ['Legacy only'] }]);
+  } finally {
+    await legacy.dispose();
   }
 });

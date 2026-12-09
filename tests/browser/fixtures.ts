@@ -14,14 +14,18 @@ export const directoryFixtures: User[] = [
 
 export const longTeamName = 'The Extremely Long Cinema and Television Team Name for Responsive Review';
 export const longDialogue = 'When the monsoon clouds gather over Chennai, the old friends return to the station and remember every promise they made before the last train left.';
+export const secondDialogue = 'The lighthouse keeper opened the final letter and discovered that the missing map had been hidden inside the music box all along.';
+export const otherTeamDialogue = 'At dawn, the detective followed the painted footprints through the crowded market and found the key beneath a basket of jasmine.';
+export const thirdDialogue = 'The drummer counted four beats, raised the curtain, and watched the whole theater join the chorus.';
 
 export async function setup(page: Page, signedIn = true) {
   const state = { user: signedIn ? { ...admin } : null, users: structuredClone(directoryFixtures),
     hold: null as Promise<void> | null, listError: null as number | null,
     game: { version: 0, config: { teamCount: 2, teams: [
-      { name: longTeamName, dialogue: longDialogue }, { name: 'Second team', dialogue: 'A second dialogue for the other team.' },
-    ] }, run: null } as AdminGameState,
-    playerError: null as number | null };
+      { name: longTeamName, dialogues: [longDialogue, secondDialogue] },
+      { name: 'Second team', dialogues: [otherTeamDialogue, 'The old cinema reopened after the rain, and every neighbor brought a story from the last show.'] },
+    ] }, participantCount: 5, run: null } as AdminGameState,
+    playerDialogue: longDialogue, playerError: null as number | null };
   await page.route('**/api/**', async route => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
@@ -42,7 +46,8 @@ export async function setup(page: Page, signedIn = true) {
       const body = request.postDataJSON() as { version: number };
       if (body.version !== state.game.version) return route.fulfill({ status: 409, json: { message: 'This game changed. Reload before saving.' } });
       state.game = { ...state.game, version: state.game.version + 1,
-        run: { id: 'run-1', startedAt: new Date().toISOString(), participantCount: 1 } };
+        run: { id: 'run-1', startedAt: new Date().toISOString(), participantCount: state.game.participantCount,
+          reusedDialogueCount: Math.max(0, state.game.participantCount - new Set(state.game.config.teams.flatMap(team => team.dialogues.map(line => line.trim()).filter(Boolean))).size) } };
       return route.fulfill({ json: state.game });
     }
     if (path === '/api/admin/game/end' && request.method() === 'POST') {
@@ -52,7 +57,7 @@ export async function setup(page: Page, signedIn = true) {
     if (path === '/api/game' && request.method() === 'GET') {
       if (state.playerError) return route.fulfill({ status: state.playerError, json: { message: 'Game temporarily unavailable.' } });
       const result: PlayerGameState = { run: state.game.run ? { id: state.game.run.id,
-        startedAt: state.game.run.startedAt, dialogue: state.game.config.teams[0].dialogue } : null };
+        startedAt: state.game.run.startedAt, dialogue: state.playerDialogue } : null };
       return route.fulfill({ json: result });
     }
     const data = path === '/api/config' ? { googleSignIn: false, passwordSignIn: true }
