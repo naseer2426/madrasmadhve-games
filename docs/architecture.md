@@ -36,7 +36,8 @@ flowchart LR
   assignments reused a dialogue; participants see only their own assignment.
   The allocation function accepts participant groups so a future policy can use
   them without changing the game API. Player responses expose only that user's
-  dialogue. Admin responses expose configuration and the participant count.
+  dialogue. Leaders receive no Team hunt assignment and wait for a future team
+  assignment. Admin responses expose configuration and the player count.
 - Game screens poll authenticated endpoints while visible, with request timeouts
   and retry backoff. Admin snapshots reconcile by version so a delayed poll cannot
   replace a successful save or control action. Confirmed access loss clears game
