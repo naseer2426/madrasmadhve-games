@@ -184,7 +184,7 @@ test('start assigns balanced stable teams and player responses reveal only assig
   assert.ok(started.run.id);
 
   const playerStates = [];
-  for (const user of [...players, leader]) {
+  for (const user of players) {
     const response = await request('/api/game', { cookieHeader: user.cookie });
     assert.equal(response.status, 200, await response.clone().text());
     const payload = await response.json();
@@ -200,6 +200,7 @@ test('start assigns balanced stable teams and player responses reveal only assig
     }
     playerStates.push([user, payload]);
   }
+  assert.deepEqual(await (await request('/api/game', { cookieHeader: leader.cookie })).json(), { run: null });
   const assignedLines = playerStates.map(([, payload]) => payload.run.dialogue);
   assert.equal(new Set(assignedLines).size, playerStates.length);
   const teamCounts = teams.map((team) => assignedLines.filter((line) => team.dialogues.includes(line)).length);
@@ -213,9 +214,16 @@ test('start assigns balanced stable teams and player responses reveal only assig
 
   const adminState = await (await request('/api/admin/game', { cookieHeader: admin.cookie })).json();
   assert.equal(adminState.run.id, started.run.id);
-  assert.equal(adminState.run.participantCount, players.length + 1);
+  assert.equal(adminState.participantCount, players.length + 1);
+  assert.equal(adminState.run.participantCount, players.length);
   assert.equal(Object.hasOwn(adminState.run, 'assignments'), false);
   assert.equal(Object.hasOwn(adminState.run, 'dialogue'), false);
+
+  await db.prepare("UPDATE user SET role = 'leader' WHERE id = ?").bind(players[0].id).run();
+  assert.deepEqual(await (await request('/api/game', { cookieHeader: players[0].cookie })).json(), { run: null });
+  const afterPromotion = await (await request('/api/admin/game', { cookieHeader: admin.cookie })).json();
+  assert.equal(afterPromotion.participantCount, players.length);
+  assert.equal(afterPromotion.run.participantCount, players.length);
 });
 
 test('config edits do not change active run snapshots; concurrent starts and stale versions fail', async () => {
@@ -355,8 +363,12 @@ test('migration converts legacy dialogue values and preserves active run snapsho
       .bind('legacy-admin', 'Legacy Admin', 'legacy-admin@example.com', 1, null, now, now, 'legacyadmin', 'legacyadmin', 'admin', '[]', 0).run();
     await legacyDB.prepare('INSERT INTO session (id, expires_at, token, created_at, updated_at, ip_address, user_agent, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .bind('legacy-admin-session', now + 86400000, 'legacy-admin-token', now, now, null, null, 'legacy-admin').run();
+    await legacyDB.prepare('INSERT INTO user (id, name, email, email_verified, image, created_at, updated_at, username, display_username, role, groups, access_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind('legacy-leader', 'Legacy Leader', 'legacy-leader@example.com', 1, null, now, now, 'legacyleader', 'legacyleader', 'leader', '[]', 0).run();
+    await legacyDB.prepare('INSERT INTO session (id, expires_at, token, created_at, updated_at, ip_address, user_agent, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind('legacy-leader-session', now + 86400000, 'legacy-leader-token', now, now, null, null, 'legacy-leader').run();
     const legacyConfig = { teamCount: 2, teams: [{ name: 'First', dialogue: 'Old line one' }, { name: 'Second', dialogue: 'Old line two' }] };
-    const run = { id: 'legacy-run', startedAt: '2026-01-01T00:00:00.000Z', assignments: [{ userId: 'legacy-player', dialogue: 'Old line one' }, { userId: 'legacy-player-2', dialogue: 'Old line one' }] };
+    const run = { id: 'legacy-run', startedAt: '2026-01-01T00:00:00.000Z', assignments: [{ userId: 'legacy-player', dialogue: 'Old line one' }, { userId: 'legacy-leader', dialogue: 'Old line one' }] };
     await legacyDB.prepare('UPDATE game_state SET version = 7, config = ?, run = ? WHERE id = 1')
       .bind(JSON.stringify(legacyConfig), JSON.stringify(run)).run();
     const migration = migrations.find((name) => Number(name.slice(0, 4)) === 5);
@@ -374,7 +386,11 @@ test('migration converts legacy dialogue values and preserves active run snapsho
     });
     assert.deepEqual(JSON.parse(result.run), run);
     const active = await legacy.dispatchFetch(origin + '/api/admin/game', { headers: { Cookie: cookie('legacy-admin-token') } });
-    assert.equal((await active.json()).run.reusedDialogueCount, 1);
+    const activeState = await active.json();
+    assert.equal(activeState.run.reusedDialogueCount, 1);
+    assert.equal(activeState.participantCount, 0);
+    const legacyLeaderState = await legacy.dispatchFetch(origin + '/api/game', { headers: { Cookie: cookie('legacy-leader-token') } });
+    assert.deepEqual(await legacyLeaderState.json(), { run: null });
 
     await legacyDB.prepare('UPDATE game_state SET config = ?, run = NULL WHERE id = 1')
       .bind(JSON.stringify({ teamCount: 1, teams: [{ name: 'Legacy API', dialogue: 'Legacy only' }] })).run();

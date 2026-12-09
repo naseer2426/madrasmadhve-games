@@ -1,6 +1,12 @@
 import { useGamePolling, type PlayerGameState } from './game';
 
-export function TeamHunt({ denied }: { denied: () => void }) {
+export function TeamHunt({ denied, leader }: { denied: () => void; leader: boolean }) {
+  if (leader) return <><h2>Waiting for your team</h2>
+    <p className="description">Your game master will assign a team to you.</p></>;
+  return <PlayerTeamHunt denied={denied} />;
+}
+
+function PlayerTeamHunt({ denied }: { denied: () => void }) {
   const { data, error, reload } = useGamePolling<PlayerGameState>('/api/game', denied);
   return <>
     {data?.run ? <section aria-label="Team hunt" className="team-hunt">

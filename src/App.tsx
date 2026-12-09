@@ -88,7 +88,7 @@ export function App() {
       <div className="artwork-panel"><GameArtwork /></div>
       <section className="sign-in" aria-label="Account"><div className="sign-in-content">
         {profile ? <>
-          <TeamHunt key={profile.id} denied={denied} />
+          <TeamHunt key={profile.id} denied={denied} leader={profile.role === 'leader'} />
           <p className="identity">Signed in as {profile.email}</p>
           <button className="google-button" disabled={busy} onClick={signOut}>{busy ? 'Signing out…' : 'Sign out'}</button>
         </> : config ? <SignIn config={config} onSuccess={refresh} />

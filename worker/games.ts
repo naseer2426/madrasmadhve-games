@@ -58,11 +58,12 @@ export async function gameApi(request: Request, env: AuthEnv, identity: { id: st
   if (path === '/api/game') {
     if (request.method !== 'GET') return json({ message: 'Method not allowed.' }, 405);
     if (identity.role === 'admin') return json({ message: 'Open Game to control Team hunt.' }, 403);
+    if (identity.role !== 'player') return json({ run: null });
     const assignment = run?.assignments.find(item => item.userId === identity.id);
     return json({ run: run && assignment ? { id: run.id, startedAt: run.startedAt, dialogue: assignment.dialogue } : null });
   }
   if (identity.role !== 'admin') return json({ message: 'Admin access required.' }, 403);
-  const { results: participants } = await env.DB.prepare(`SELECT id, groups FROM user WHERE role IN ('player', 'leader')
+  const { results: participants } = await env.DB.prepare(`SELECT id, groups FROM user WHERE role = 'player'
     AND NOT (LOWER(email) IN (?, ?) AND (email_verified = 1 OR ?)) ORDER BY id`)
     .bind(...adminEmails, localTest(env) ? 1 : 0).all<Participant>();
   const snapshot = (version: number, config: Configuration, active: Run | null) => ({
@@ -98,7 +99,7 @@ export async function gameApi(request: Request, env: AuthEnv, identity: { id: st
     if (config.teams.some(team => !team.name || !team.dialogues.some(line => line.trim())) ||
       new Set(config.teams.map(team => team.name.toLowerCase())).size !== config.teamCount)
       return json({ message: 'Add a different movie or show name and at least one dialogue for every team before starting.' }, 400);
-    if (!participants.length) return json({ message: 'At least one player or leader must sign in before starting.' }, 409);
+    if (!participants.length) return json({ message: 'At least one player must register before starting.' }, 409);
     if (participants.length < config.teamCount) return json({ message: 'There must be at least one participant per team. Reduce the number of teams or wait for more participants.' }, 400);
     const assignments = allocateTeams(participants, config.teams);
     nextRun = { id: crypto.randomUUID(), startedAt: new Date().toISOString(), teams: config.teams,
