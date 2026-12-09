@@ -12,8 +12,8 @@
 - Use [frontend-design](.agents/skills/frontend-design/SKILL.md) for UI copy.
 - Apply [unslop](.agents/skills/unslop/SKILL.md) to documentation and replies.
 
-Keep this file limited to lasting, non-obvious decisions. Track unfinished work
-in `docs/pending-tasks.md` and remove completed items.
+Keep this file limited to lasting, non-obvious decisions. Follow the current
+phase and scope in [project status](docs/project-status.md).
 
 ## Contribution philosophy
 
