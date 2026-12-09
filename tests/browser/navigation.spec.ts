@@ -98,7 +98,7 @@ test('background refresh preserves directory filters and an unsaved access edito
   await expect(page.getByText('Loading your account…')).toHaveCount(0);
   await release();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByRole('searchbox')).toHaveValue('Test Admin');
+  await expect(page.getByRole('searchbox', { includeHidden: true })).toHaveValue('Test Admin');
   await expect(page.getByLabel('Groups', { exact: true })).toHaveValue('Unsaved group');
 });
 

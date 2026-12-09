@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Alert } from '@/components/ui/alert';
 import { GameArtwork } from './GameArtwork';
 import { cn } from '@/lib/utils';
 
@@ -22,7 +23,7 @@ export function ParticipantLayout({ passwordSignIn, children }: { passwordSignIn
 }
 
 export function AccountError({ children }: { children: ReactNode }) {
-  return <p className="mt-5 rounded-lg border border-lavender bg-primary p-3 text-[.85rem] leading-[1.6] text-paper" role="alert">{children}</p>;
+  return <Alert className="mt-5 border-lavender bg-primary p-3 text-center text-[.85rem] leading-[1.6] text-paper">{children}</Alert>;
 }
 
 export function Description({ children }: { children: ReactNode }) {

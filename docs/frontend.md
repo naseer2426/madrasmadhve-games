@@ -7,6 +7,10 @@ Use React Router for application navigation and shadcn/ui with Tailwind for new
 application controls. Reuse components from `src/components/ui` before adding
 custom controls. Keep shared control styles and semantic tokens in one place;
 page styles should arrange content rather than redefine buttons and inputs.
+Use Card for boxed content, Alert for feedback panels, Dialog for access editing,
+and AlertDialog for confirmations. Use Tabs for the sign-in/register switch;
+navigation between URLs remains React Router links. Keep native select and
+datalist behavior where it supports the phone flow.
 Preserve the approved participant login design. All screens use Tailwind utilities
 and the shared controls. `src/style.css` contains the Tailwind import, theme tokens,
 and base defaults. Keep page layouts in React components rather than adding page

@@ -17,7 +17,7 @@ for (const width of [320, 390, 1366]) {
       await page.goto('/');
       await expect(page.getByRole('heading', { name: 'Madras Madhve Games' })).toBeVisible();
       if (mode === 'password') {
-        await page.getByRole('button', { name: 'Register', exact: true }).click();
+        await page.getByRole('tab', { name: 'Register', exact: true }).click();
         await page.getByLabel('Display name', { exact: true }).fill('Lakshminarayanan Krishnamurthy');
         await page.getByLabel('Email', { exact: true }).fill('long.registration.email@example.com');
         await page.getByLabel('Username', { exact: true }).fill('longusername');
@@ -39,6 +39,12 @@ for (const width of [320, 390, 1366]) {
       await page.evaluate(() => document.fonts.ready);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.screenshot({ path: `.artifacts/review/tailwind-${process.env.CAPTURE_PHASE || 'after'}-${mode}-${width}.png`, fullPage: true });
+      if (mode === 'password') {
+        await page.getByRole('tab', { name: 'Register', exact: true }).focus();
+        await page.keyboard.press('ArrowLeft');
+        await expect(page.getByRole('tab', { name: 'Sign in', exact: true })).toHaveAttribute('aria-selected', 'true');
+        await expect(page.getByLabel('Display name', { exact: true })).toHaveCount(0);
+      }
     });
   }
 }

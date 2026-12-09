@@ -28,6 +28,11 @@ for (const width of [320, 390, 1366]) {
     await expect(edit).toBeFocused();
     await edit.click();
     await expect(page.getByRole('button', { name: 'Remove Responsive review group', exact: true })).toBeVisible();
+    await page.keyboard.press('Tab');
+    expect(await dialog.evaluate(node => node.contains(document.activeElement))).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(edit).toBeFocused();
   });
 }
 
