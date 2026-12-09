@@ -7,12 +7,15 @@ Use React Router for application navigation and shadcn/ui with Tailwind for new
 application controls. Reuse components from `src/components/ui` before adding
 custom controls. Keep shared control styles and semantic tokens in one place;
 page styles should arrange content rather than redefine buttons and inputs.
-Keep the approved participant login design intact when changing admin pages.
-Tailwind utilities and tokens are scoped to `.admin-ui`; Preflight is omitted
-while login uses its existing stylesheet. Preserve this isolation when adding
-components through `components.json`.
+Preserve the approved participant login design. All screens use Tailwind utilities
+and the shared controls. `src/style.css` contains the Tailwind import, theme tokens,
+and base defaults. Keep page layouts in React components rather than adding page
+stylesheets or global control overrides. `components.json` points to this shared
+stylesheet for shadcn additions.
 
-Use `AdminNav` for admin navigation. Add routes with React Router links so
+Use `AdminLayout` and `AdminNav` for the shared admin header and navigation.
+`ParticipantLayout` preserves the participant branding and responsive layout.
+Add routes with React Router links so
 navigation preserves the document and browser back/forward work. Do not clear
 loaded content merely because a background request has started.
 

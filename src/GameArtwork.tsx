@@ -1,6 +1,6 @@
-export function GameArtwork() {
+export function GameArtwork({ className }: { className?: string }) {
   return (
-    <svg className="game-artwork" viewBox="0 0 560 600" aria-hidden="true">
+    <svg className={className} viewBox="0 0 560 600" aria-hidden="true">
       <defs>
         <pattern id="table-grain" width="8" height="8" patternUnits="userSpaceOnUse">
           <circle cx="1" cy="1" r="0.65" fill="#f8f6ee" opacity=".1" />
