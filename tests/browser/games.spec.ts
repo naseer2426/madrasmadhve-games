@@ -163,6 +163,49 @@ test('camera scanner decodes a player QR and displays the merged team on phone',
   await targetContext.close();
 });
 
+test('Team screen shows pending and completed points, penalties, rank, and members on phone and laptop', async ({ page }) => {
+  const state = await setup(page);
+  state.user = { ...admin, id: 'player', name: 'Test Player', email: 'player@example.com', role: 'player' };
+  const completedAt = '2026-12-10T09:30:00.000Z';
+  const penaltyAt = '2026-12-10T09:15:00.000Z';
+  state.game.run = { id: 'scored-run', startedAt: '2026-12-10T09:00:00.000Z', participantCount: 2,
+    reusedDialogueCount: 0, standings: [{ name: 'Cedar', rank: 1, completedAt, connected: 2, size: 2,
+      penalties: 7, awarded: 100, score: 93 }] };
+  state.playerMembers = [{ id: 'player', name: 'Test Player', self: true }];
+  state.playerPenalties = [{ scanner: 'Wrong Pair Player', points: 7, at: penaltyAt }];
+  state.playerPenaltyPoints = 7;
+  state.playerScore = -7;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/team');
+  await expect(page.getByRole('status')).toContainText('1 of 2 players connected.');
+  await expect(page.getByText('Test Player (you)', { exact: true })).toBeVisible();
+  await expect(page.getByText('0 awarded − 7 penalties = -7 points')).toBeVisible();
+  await expect(page.getByText('Finishing points are awarded when every player is connected.')).toBeVisible();
+  await expect(page.getByText('Wrong Pair Player: −7 points')).toBeVisible();
+  await expect(page.locator(`time[datetime="${penaltyAt}"]`)).toBeVisible();
+
+  state.playerMembers.push({ id: 'friend', name: 'Friend Player', self: false });
+  state.playerAwardedPoints = 100;
+  state.playerScore = 93;
+  state.playerRank = 1;
+  state.playerCompletedAt = completedAt;
+  await page.reload();
+  await expect(page.getByRole('status')).toContainText('2 of 2 players connected. Finished in place 1.');
+  await expect(page.getByText('Friend Player', { exact: true })).toBeVisible();
+  await expect(page.getByText('100 awarded − 7 penalties = 93 points')).toBeVisible();
+  await expect(page.getByText('Finishing points are awarded when every player is connected.')).toHaveCount(0);
+  await expect(page.getByText('Wrong Pair Player: −7 points')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: '.artifacts/review/team-score-phone.png', fullPage: true });
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.reload();
+  await expect(page.getByText('100 awarded − 7 penalties = 93 points')).toBeVisible();
+  await expect(page.getByText('Friend Player', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: '.artifacts/review/team-score-laptop.png', fullPage: true });
+});
+
 test('configuration drafts survive switching between game tabs', async ({ page }) => {
   await setup(page);
   await page.goto('/admin/game/configuration');

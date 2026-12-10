@@ -442,6 +442,69 @@ test('team hunt links clusters, scores bilateral mistakes once, and ranks comple
   assert.match((await staleQr.json()).message, /another run/);
 });
 
+test('three allocated teams receive place points and only linked teams receive penalties', async () => {
+  const admin = await createUser('admin');
+  const players = await Promise.all(Array.from({ length: 6 }, () => createUser()));
+  const initial = await (await request('/api/admin/game', { cookieHeader: admin.cookie })).json();
+  const teams = [
+    { name: 'Cedar', dialogues: ['Cedar clue'] },
+    { name: 'Jasmine', dialogues: ['Jasmine clue'] },
+    { name: 'Lotus', dialogues: ['Lotus clue'] },
+  ];
+  const saved = await request('/api/admin/game/config', { method: 'PUT', cookieHeader: admin.cookie,
+    body: { ...configBody(initial.version, teams), allottedPoints: [100, 50, 20], wrongLinkPenalty: 7 } });
+  assert.equal(saved.status, 200, await saved.clone().text());
+  const started = await request('/api/admin/game/start', { method: 'POST', cookieHeader: admin.cookie,
+    body: { version: (await saved.json()).version } });
+  assert.equal(started.status, 200, await started.clone().text());
+  const runId = (await started.json()).run.id;
+  const assigned = await Promise.all(players.map(async user => ({ user,
+    state: await (await request('/api/game', { cookieHeader: user.cookie })).json() })));
+  const grouped = new Map(teams.map(team => [team.dialogues[0], []]));
+  for (const item of assigned) grouped.get(item.state.run.dialogue).push(item);
+  const [cedar, jasmine, lotus] = teams.map(team => grouped.get(team.dialogues[0]));
+  assert.deepEqual([cedar.length, jasmine.length, lotus.length], [2, 2, 2]);
+  const link = (scanner, target) => request('/api/game/link', { method: 'POST', cookieHeader: scanner.user.cookie,
+    body: { runId, token: target.state.run.qrToken } });
+
+  const wrong = await link(cedar[0], jasmine[0]);
+  assert.equal(wrong.status, 200, await wrong.clone().text());
+  const reverseRepeat = await link(jasmine[0], cedar[0]);
+  assert.equal(reverseRepeat.status, 200);
+  const pending = await (await request('/api/game', { cookieHeader: cedar[0].user.cookie })).json();
+  assert.equal(pending.run.rank, null);
+  assert.equal(pending.run.awardedPoints, 0);
+  assert.equal(pending.run.penaltyPoints, 7);
+  assert.equal(pending.run.score, -7);
+  const untouched = await (await request('/api/game', { cookieHeader: lotus[0].user.cookie })).json();
+  assert.equal(untouched.run.penaltyPoints, 0);
+  assert.equal(untouched.run.score, 0);
+
+  const finish = async (team) => {
+    const response = await link(team[0], team[1]);
+    assert.equal(response.status, 200, await response.clone().text());
+    return (await response.json()).run;
+  };
+  assert.equal((await finish(jasmine)).rank, 1);
+  assert.equal((await finish(cedar)).rank, 2);
+  assert.equal((await finish(lotus)).rank, 3);
+
+  const expected = new Map([
+    ['Cedar clue', { rank: 2, awardedPoints: 50, penaltyPoints: 7, score: 43 }],
+    ['Jasmine clue', { rank: 1, awardedPoints: 100, penaltyPoints: 7, score: 93 }],
+    ['Lotus clue', { rank: 3, awardedPoints: 20, penaltyPoints: 0, score: 20 }],
+  ]);
+  for (const { user, state } of assigned) {
+    const response = await request('/api/game', { cookieHeader: user.cookie });
+    assert.equal(response.status, 200);
+    const playerState = await response.json();
+    const result = expected.get(state.run.dialogue);
+    assert.deepEqual({ rank: playerState.run.rank, awardedPoints: playerState.run.awardedPoints,
+      penaltyPoints: playerState.run.penaltyPoints, score: playerState.run.score }, result);
+    assert.equal(playerState.run.members.length, 2);
+  }
+});
+
 test('concurrent scans merge a same-team cluster once and reject stale writes', async () => {
   const admin = await createUser('admin');
   const players = await Promise.all(Array.from({ length: 4 }, () => createUser()));
