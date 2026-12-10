@@ -51,7 +51,7 @@ export default {
         return Response.json({ message: 'Authentication is temporarily unavailable.' }, { status: 503 });
       }
     }
-    if (url.pathname === '/api/game' || url.pathname === '/api/me' || url.pathname.startsWith('/api/admin/')) {
+    if (url.pathname === '/api/game' || url.pathname.startsWith('/api/game/') || url.pathname === '/api/me' || url.pathname.startsWith('/api/admin/')) {
       if (!authEnabled(env)) return Response.json({ message: 'Sign in to continue.' }, { status: 401 });
       return accessApi(request, env);
     }

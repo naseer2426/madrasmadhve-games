@@ -40,7 +40,7 @@ export async function accessApi(request: Request, env: AuthEnv) {
     WHERE actor.id = ? AND s.id = ? AND s.expires_at > ? AND
     (actor.role = 'admin' OR (LOWER(actor.email) IN (?, ?) AND (actor.email_verified = 1 OR ?))))`;
   const actor = [current.id, session.session.id, Date.now(), ...adminEmails, localTest(env) ? 1 : 0];
-  if (url.pathname === '/api/game' || url.pathname.startsWith('/api/admin/game'))
+  if (url.pathname === '/api/game' || url.pathname.startsWith('/api/game/') || url.pathname.startsWith('/api/admin/game'))
     return gameApi(request, env, publicUser(current, env), json, authorized, actor);
   if (publicUser(current, env).role !== 'admin') return json({ message: 'Admin access required.' }, 403);
   if (url.pathname === '/api/admin/users' && request.method === 'GET') {
