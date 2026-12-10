@@ -29,11 +29,16 @@ export const formattedMarkdown = '- "Opening line"\n  continued dialogue\n  \n  
 export async function setup(page: Page, signedIn = true) {
   const state = { user: signedIn ? { ...admin } : null, users: structuredClone(directoryFixtures),
     hold: null as Promise<void> | null, listError: null as number | null,
-    game: { version: 0, config: { teamCount: 2, teams: [
+    game: { version: 0, config: { teamCount: 2, allottedPoints: [50, 25], wrongLinkPenalty: 5, teams: [
       { name: longTeamName, dialogues: [longDialogue, secondDialogue] },
       { name: 'Second team', dialogues: [otherTeamDialogue, 'The old cinema reopened after the rain, and every neighbor brought a story from the last show.'] },
     ] }, participantCount: directoryFixtures.filter(user => user.role === 'player').length, run: null } as AdminGameState,
-    playerDialogue: longDialogue, playerError: null as number | null, gameRequests: 0 };
+    playerDialogue: longDialogue, playerQRCodeToken: 'player-token',
+    playerMembers: null as { id: string; name: string; self: boolean }[] | null,
+    playerPenalties: [] as { scanner: string; points: number; at: string }[],
+    playerPenaltyPoints: 0, playerAwardedPoints: 0, playerScore: 0,
+    playerRank: null as number | null, playerCompletedAt: null as string | null,
+    playerError: null as number | null, gameRequests: 0, linkPosts: 0 };
   await page.route('**/api/**', async route => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
@@ -54,7 +59,7 @@ export async function setup(page: Page, signedIn = true) {
     if (path === '/api/admin/game/config' && request.method() === 'PUT') {
       const body = request.postDataJSON() as { version: number; teamCount: number; teams: AdminGameState['config']['teams'] };
       if (body.version !== state.game.version) return route.fulfill({ status: 409, json: { message: 'This game changed. Reload before saving.' } });
-      state.game = { ...state.game, version: state.game.version + 1, config: { teamCount: body.teamCount, teams: body.teams } };
+      state.game = { ...state.game, version: state.game.version + 1, config: { teamCount: body.teamCount, allottedPoints: body.allottedPoints, wrongLinkPenalty: body.wrongLinkPenalty, teams: body.teams } };
       return route.fulfill({ json: state.game });
     }
     if (path === '/api/admin/game/start' && request.method() === 'POST') {
@@ -62,7 +67,9 @@ export async function setup(page: Page, signedIn = true) {
       if (body.version !== state.game.version) return route.fulfill({ status: 409, json: { message: 'This game changed. Reload before saving.' } });
       state.game = { ...state.game, version: state.game.version + 1,
         run: { id: 'run-1', startedAt: new Date().toISOString(), participantCount: state.game.participantCount,
-          reusedDialogueCount: Math.max(0, state.game.participantCount - new Set(state.game.config.teams.flatMap(team => team.dialogues.map(line => line.trim()).filter(Boolean))).size) } };
+          reusedDialogueCount: Math.max(0, state.game.participantCount - new Set(state.game.config.teams.flatMap(team => team.dialogues.map(line => line.trim()).filter(Boolean))).size),
+          standings: state.game.config.teams.map(team => ({ name: team.name, rank: null, completedAt: null, connected: 1,
+            size: Math.max(1, Math.ceil(state.game.participantCount / state.game.config.teamCount)), penalties: 0, awarded: 0, score: 0 })) } };
       return route.fulfill({ json: state.game });
     }
     if (path === '/api/admin/game/end' && request.method() === 'POST') {
@@ -72,9 +79,25 @@ export async function setup(page: Page, signedIn = true) {
     if (path === '/api/game' && request.method() === 'GET') {
       state.gameRequests++;
       if (state.playerError) return route.fulfill({ status: state.playerError, json: { message: 'Game temporarily unavailable.' } });
-      const result: PlayerGameState = { run: state.game.run ? { id: state.game.run.id,
-        startedAt: state.game.run.startedAt, dialogue: state.playerDialogue } : null };
+      const result: PlayerGameState = { version: state.game.version, run: state.game.run ? { id: state.game.run.id,
+        startedAt: state.game.run.startedAt, dialogue: state.playerDialogue, qrToken: state.playerQRCodeToken,
+        members: state.playerMembers ?? [{ id: state.user?.id ?? 'player', name: state.user?.name ?? 'Test Player', self: true }], teamSize: 2,
+        penalties: state.playerPenalties, penaltyPoints: state.playerPenaltyPoints, awardedPoints: state.playerAwardedPoints,
+        score: state.playerScore, rank: state.playerRank, completedAt: state.playerCompletedAt } : null };
       return route.fulfill({ json: result });
+    }
+    if (path === '/api/game/link' && request.method() === 'POST') {
+      state.linkPosts++;
+      const body = request.postDataJSON() as { runId: string; token: string };
+      if (body.runId !== state.game.run?.id || body.token !== 'target-token')
+        return route.fulfill({ status: 400, json: { message: 'This is not a current Team hunt QR code.' } });
+      state.playerMembers = [{ id: 'player', name: 'Test Player', self: true }, { id: 'target', name: 'Target Player', self: false }];
+      return route.fulfill({ json: { version: state.game.version, run: {
+        id: state.game.run.id, startedAt: state.game.run.startedAt, dialogue: state.playerDialogue,
+        qrToken: state.playerQRCodeToken, members: state.playerMembers, teamSize: 2, penalties: state.playerPenalties,
+        penaltyPoints: state.playerPenaltyPoints, awardedPoints: state.playerAwardedPoints,
+        score: state.playerScore, rank: state.playerRank, completedAt: state.playerCompletedAt,
+      }, message: 'Teams linked. Both groups are now connected.' } });
     }
     const data = path === '/api/config' ? { googleSignIn: false, passwordSignIn: true }
       : path === '/api/auth/get-session' ? state.user && { user: state.user, session: {
