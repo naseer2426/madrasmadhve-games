@@ -74,12 +74,25 @@ export function Games({ configuration, denied, signOut, signingOut, accountError
             if (count === 0) { edit({ ...form, teamCount: 0 }); return; }
             if (Number.isInteger(count) && count >= 1 && count <= 50) {
               setDialogueDrafts(current => Object.fromEntries(Object.entries(current).filter(([index]) => Number(index) < count)));
-              edit({ teamCount: count, teams: Array.from({ length: count }, (_, i) => form.teams[i] ?? { name: '', dialogues: [] }) });
+              edit({ ...form, allottedPoints: Array.from({ length: count }, (_, i) => form.allottedPoints[i] ?? 0), teamCount: count, teams: Array.from({ length: count }, (_, i) => form.teams[i] ?? { name: '', dialogues: [] }) });
             }
           }} />
       </Card>
       <Card className="p-5">
-        <h2>Team hunt</h2><p className="mt-2 text-muted-foreground">Name each team after a movie or show. Add a different dialogue for each player on that team.</p>
+        <h2>Team hunt</h2>
+        <fieldset disabled={busy} className="my-5 space-y-3">
+          <legend className="font-bold">Allotted points</legend>
+          <p>Points for each finishing place, before penalties.</p>
+          {Array.from({ length: form.teamCount }, (_, index) => <div key={index}>
+            <Label htmlFor={`place-${index}`} className="mb-2">Place {index + 1}</Label>
+            <Input id={`place-${index}`} type="number" min={0} max={1000000} step={1} required value={form.allottedPoints[index]}
+              onChange={event => edit({ ...form, allottedPoints: form.allottedPoints.map((points, i) => i === index ? Number(event.target.value) : points) })} />
+          </div>)}
+          <Label htmlFor="wrong-link-penalty">Wrong link penalty</Label>
+          <Input id="wrong-link-penalty" type="number" min={0} max={1000000} step={1} required value={form.wrongLinkPenalty}
+            onChange={event => edit({ ...form, wrongLinkPenalty: Number(event.target.value) })} />
+          <p className="text-sm text-muted-foreground">Each wrong pair costs both teams this many points once.</p>
+        </fieldset><p className="mt-2 text-muted-foreground">Name each team after a movie or show. Add a different dialogue for each player on that team.</p>
         <p className="mt-3">{dialogueCount} different dialogues for {data.participantCount} players. Add one dialogue per player to avoid sharing.</p>
         {form.teams.map((team, index) => <fieldset key={index} disabled={busy} className="mt-6 min-w-0 border-t pt-4">
           <legend className="px-2 font-bold">Team {index + 1}</legend>
@@ -112,6 +125,14 @@ export function Games({ configuration, denied, signOut, signingOut, accountError
       {data.run && data.run.reusedDialogueCount > 0 && <Alert role="status" className="mb-4 border-0 bg-secondary p-4 text-base">
         {data.run.reusedDialogueCount} {data.run.reusedDialogueCount === 1 ? 'assignment reuses' : 'assignments reuse'} a dialogue. Repeats were spread as evenly as possible.
       </Alert>}
+      {data.run && <section aria-label="Team standings" className="my-6">
+        <h3 className="font-bold">Team standings</h3>
+        <p className="my-2 text-sm text-muted-foreground">Places follow full-team connection time. Penalties reduce points, not rank.</p>
+        <ul className="space-y-3">{data.run.standings.map((team, i) => <li key={i} className="rounded-lg border p-3">
+          <p className="font-semibold wrap-anywhere">{team.rank ? `Place ${team.rank}: ` : ''}{team.name}</p>
+          <p>{team.connected}/{team.size} in largest group. {team.awarded} awarded − {team.penalties} penalties = {team.score} points.</p>
+        </li>)}</ul>
+      </section>}
       {data.run ? <ConfirmAction title="End Team hunt?" description="Players will stop seeing their dialogue." action="End Team hunt" destructive onConfirm={() => void mutate('end')}>
         <Button variant="destructive" disabled={busy || stale}>{busy ? 'Ending…' : 'End Team hunt'}</Button>
       </ConfirmAction>

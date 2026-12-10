@@ -29,14 +29,17 @@ flowchart LR
   admin API requests, so role changes take effect on existing sessions. Groups
   are user labels; they do not allocate teams yet.
 - D1's singleton `game_state` row stores configuration and the active Team hunt
-  run. Version checks prevent concurrent admin actions from replacing each other.
+  run. Version checks prevent concurrent admin actions and player scans from replacing each other.
   Starting saves team configuration and every assignment in one conditional write.
-  Teams have dialogue lists. Allocation uses distinct dialogues before repeats
-  and minimizes the difference in dialogue use counts. Admins see how many
+  Teams have dialogue lists. Allocation gives every team a player, then minimizes dialogue use counts. Admins see how many
   assignments reused a dialogue; participants see only their own assignment.
   The allocation function accepts participant groups so a future policy can use
-  them without changing the game API. Player responses expose only that user's
-  dialogue. Leaders receive no Team hunt assignment and wait for a future team
+  them without changing the game API. Each assignment has a random QR token and a cluster ID. A correct scan merges
+  both clusters in one conditional write. Wrong pairs receive one penalty on
+  each team, with both directions deduplicated. Completing the final merge saves
+  the team's rank and timestamp. Run snapshots freeze scoring configuration.
+  Player responses expose their own dialogue, QR token, connected member names,
+  and team penalties. Admin Control also receives progress and standings. Leaders receive no Team hunt assignment and wait for a future team
   assignment. Admin responses expose configuration and the player count.
 - Game screens poll authenticated endpoints while visible, with request timeouts
   and retry backoff. Admin snapshots reconcile by version so a delayed poll cannot

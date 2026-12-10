@@ -2,12 +2,17 @@ import { useEffect, useState } from 'react';
 import { api, ApiError } from './account';
 
 export interface Team { name: string; dialogues: string[] }
-export interface GameConfig { teamCount: number; teams: Team[] }
+export interface GameConfig { teamCount: number; teams: Team[]; allottedPoints: number[]; wrongLinkPenalty: number }
 export interface AdminGameState {
   version: number; config: GameConfig; participantCount: number;
-  run: { id: string; startedAt: string; participantCount: number; reusedDialogueCount: number } | null;
+  run: { id: string; startedAt: string; participantCount: number; reusedDialogueCount: number; standings: { name: string; rank: number | null; completedAt: string | null;
+    connected: number; size: number; penalties: number; awarded: number; score: number }[] } | null;
 }
-export interface PlayerGameState { run: { id: string; startedAt: string; dialogue: string } | null }
+export interface PlayerGameState { version: number; run: { id: string; startedAt: string; dialogue: string;
+  qrToken: string | null; members: { id: string; name: string; self: boolean }[]; teamSize: number;
+  penalties: { scanner: string; points: number; at: string }[]; penaltyPoints: number; awardedPoints: number;
+  score: number; rank: number | null; completedAt: string | null;
+} | null }
 
 export function useGamePolling<T>(url: string, denied: () => void) {
   const [data, setData] = useState<T | null>(null);

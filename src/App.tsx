@@ -80,12 +80,13 @@ export function App() {
   const directory = admin && path === '/admin/users';
   if (directory) return <Users key={profile.id} currentId={profile.id} refreshAccount={refresh} signOut={signOut} signingOut={busy} accountError={error} />;
   if (admin) return <Games key={profile.id} configuration={path === '/admin/game/configuration'} denied={denied} signOut={signOut} signingOut={busy} accountError={error} />;
+  if (profile) return <TeamHunt key={profile.id} denied={denied} leader={profile.role === 'leader'}>
+    <p className="mb-3 text-xs wrap-anywhere">Signed in as {profile.email}</p>
+    <Button variant="outline" disabled={busy} onClick={signOut}>{busy ? 'Signing out…' : 'Sign out'}</Button>
+    {error && <AccountError>{error}</AccountError>}
+  </TeamHunt>;
   return <ParticipantLayout passwordSignIn={Boolean(config?.passwordSignIn)}>
-    {profile ? <>
-      <TeamHunt key={profile.id} denied={denied} leader={profile.role === 'leader'} />
-      <p className="mb-6 text-xs leading-[1.7] text-secondary wrap-anywhere">Signed in as {profile.email}</p>
-      <Button variant="welcome" size="welcome" disabled={busy} onClick={signOut}>{busy ? 'Signing out…' : 'Sign out'}</Button>
-    </> : config ? <SignIn config={config} onSuccess={refresh} />
+    {config ? <SignIn config={config} onSuccess={refresh} />
       : !error && <p role="status">Loading your account…</p>}
     {error && <><AccountError>{error}</AccountError>
       {!profile && <Button variant="outline" className="mt-2 text-primary" onClick={refresh}>Try again</Button>}</>}
