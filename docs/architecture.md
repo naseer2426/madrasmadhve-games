@@ -1,7 +1,8 @@
 # Architecture
 
 Each environment has one Cloudflare Worker with Static Assets and a separate D1
-database. Cloudflare manages DNS and HTTPS for both custom domains.
+database. Each Worker also has a separate SQLite-backed Trivia Durable Object.
+Cloudflare manages DNS and HTTPS for both custom domains.
 
 ```mermaid
 flowchart LR
@@ -9,6 +10,7 @@ flowchart LR
     Domain -->|Pages, JavaScript, CSS| Assets[Workers Static Assets]
     Domain -->|/api/*| API[Worker API]
     API -->|DB binding| D1[(D1 database)]
+    API <-->|Trivia WebSockets| Trivia[Trivia Durable Object and SQLite]
     API --> Logs[Workers Logs]
     API <-->|Google OAuth| Google[Google identity]
 ```
@@ -45,6 +47,11 @@ flowchart LR
   and retry backoff. Admin snapshots reconcile by version so a delayed poll cannot
   replace a successful save or control action. Confirmed access loss clears game
   content. Test and production keep independent game state.
+- Trivia uses one Durable Object per environment to order buzzes and persist the
+  question and collection deadline. Hibernating WebSockets deliver state changes;
+  an alarm finalizes the buzz order. D1 still owns sessions and roles. Polls and
+  Trivia clock messages collect four timestamps for device clock correction.
+  See [Trivia rules and timing limits](games.md#trivia).
 - Workers Logs stores Worker request logs and application errors.
 
 | Branch | Worker and D1 database | Custom domain |

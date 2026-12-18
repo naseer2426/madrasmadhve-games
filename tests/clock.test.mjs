@@ -1,0 +1,31 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+test('clock estimation removes symmetric latency, retains 20 samples, reloads and detects clock changes', () => {
+  const result = spawnSync(process.execPath, ['--experimental-strip-types', '--input-type=module', '-e', `
+    import assert from 'node:assert/strict';
+    let wall = 100000; let monotonic = 100000;
+    Date.now = () => wall;
+    Object.defineProperty(performance, 'now', { value: () => monotonic });
+    const storage = new Map();
+    globalThis.localStorage = { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) };
+    const clock = await import('./src/clock.ts');
+    assert.equal(clock.clockCorrection(), null);
+    clock.recordClock(wall - 100, wall - 60 + 1000, wall - 40 + 1000, wall);
+    assert.equal(clock.clockCorrection(), 1000);
+    for (let i = 0; i < 20; i++) clock.recordClock(wall - 100, wall - 60 + 500, wall - 40 + 500, wall);
+    assert.equal(clock.clockCorrection(), 500);
+    assert.equal(JSON.parse([...storage.values()][0]).length, 20);
+    const reloaded = await import('./src/clock.ts?reload');
+    assert.equal(reloaded.clockCorrection(), 500);
+    clock.recordClock(wall, wall, wall, wall - 1);
+    assert.equal(clock.clockCorrection(), 500);
+    wall += 1000;
+    assert.equal(clock.clockCorrection(), null);
+    monotonic += 1000;
+    reloaded.recordClock(wall, wall, wall, wall);
+    wall += 31 * 60000; monotonic += 31 * 60000;
+    assert.equal(reloaded.clockCorrection(), null);
+  `], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+});

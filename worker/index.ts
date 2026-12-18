@@ -1,3 +1,4 @@
+export { TriviaRoom } from './trivia';
 import { accessApi } from './access';
 import { authEnabled, googleEnabled, passwordEnabled, createAuth, type AuthEnv } from './auth';
 
@@ -10,6 +11,7 @@ interface Env extends AuthEnv {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const serverReceived = Date.now();
     const url = new URL(request.url);
     if (url.pathname === '/api/config') {
       return Response.json(
@@ -51,9 +53,14 @@ export default {
         return Response.json({ message: 'Authentication is temporarily unavailable.' }, { status: 503 });
       }
     }
-    if (url.pathname === '/api/game' || url.pathname.startsWith('/api/game/') || url.pathname === '/api/me' || url.pathname.startsWith('/api/admin/')) {
+    if (url.pathname === '/api/trivia/socket' || url.pathname === '/api/game' || url.pathname.startsWith('/api/game/') || url.pathname === '/api/me' || url.pathname.startsWith('/api/admin/')) {
       if (!authEnabled(env)) return Response.json({ message: 'Sign in to continue.' }, { status: 401 });
-      return accessApi(request, env);
+      const response = await accessApi(request, env);
+      if (response.status !== 101) {
+        response.headers.set('X-Server-Received', String(serverReceived));
+        response.headers.set('X-Server-Sent', String(Date.now()));
+      }
+      return response;
     }
     if (url.pathname === '/api/health' && request.method === 'GET') {
       try {
