@@ -113,6 +113,37 @@ test('leaders wait for assignment and do not poll or display a legacy dialogue',
   expect(state.game.participantCount).toBe(state.users.filter(user => user.role === 'player').length);
 });
 
+for (const width of [320, 390, 1440]) {
+  test(`player Game owns QR and camera while Team lists members and score at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const state = await setup(page);
+    state.user = { ...admin, id: 'player', role: 'player' };
+    state.game.run = { id: 'tabs-run', startedAt: new Date().toISOString(), participantCount: 2, reusedDialogueCount: 0, standings: [] };
+    state.playerMembers = [{ id: 'player', name: 'Lakshminarayanan Krishnamurthy Review Player', self: true }];
+    await page.goto('/link');
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole('blockquote')).toHaveText(longDialogue);
+    await expect(page.getByRole('img', { name: 'Your Team hunt QR code' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Link', exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Open camera', exact: true }).click();
+    await expect(page.getByLabel('QR scanner camera')).toBeVisible();
+    await page.getByRole('link', { name: 'Team', exact: true }).click();
+    await expect(page.getByLabel('QR scanner camera')).toHaveCount(0);
+    await expect(page.getByRole('img', { name: 'Your Team hunt QR code' })).toHaveCount(0);
+    await expect(page.getByText('Lakshminarayanan Krishnamurthy Review Player (you)', { exact: true })).toBeVisible();
+    await expect(page.getByText('0 awarded − 0 penalties = 0 points')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.getByRole('link', { name: 'Game', exact: true }).click();
+    await expect(page.getByRole('blockquote')).toHaveText(longDialogue);
+    await expect(page.getByRole('button', { name: 'Open camera', exact: true })).toBeVisible();
+    state.playerRank = 1;
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Open camera', exact: true })).toBeDisabled();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: `.artifacts/review/hunt-tabs-local-${width}.png`, fullPage: true });
+  });
+}
+
 test('camera scanner decodes a player QR and displays the merged team on phone', async ({ browser }) => {
   const targetContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const targetPage = await targetContext.newPage();
@@ -122,7 +153,7 @@ test('camera scanner decodes a player QR and displays the merged team on phone',
   targetState.game.run = { id: 'camera-run', startedAt: new Date().toISOString(), participantCount: 2,
     reusedDialogueCount: 0, standings: [{ name: 'North team', rank: null, completedAt: null, connected: 1, size: 2,
       penalties: 0, awarded: 0, score: 0 }] };
-  await targetPage.goto('/link');
+  await targetPage.goto('/');
   const qr = targetPage.getByRole('img', { name: 'Your Team hunt QR code' });
   await expect(qr).toBeVisible();
   const qrData = `data:image/png;base64,${(await qr.screenshot()).toString('base64')}`;
@@ -150,17 +181,62 @@ test('camera scanner decodes a player QR and displays the merged team on phone',
       return canvas.captureStream(15);
     } });
   }, { imageData: qrData });
-  await playerPage.goto('/link');
+  await playerPage.goto('/');
   await playerPage.getByRole('button', { name: 'Open camera', exact: true }).click();
   await expect(playerPage.getByText('Teams linked. Both groups are now connected.')).toBeVisible({ timeout: 15000 });
   expect(playerState.linkPosts).toBe(1);
-  await playerPage.goto('/team');
+  await playerPage.getByRole('link', { name: 'Team', exact: true }).click();
+  await expect(playerPage.getByRole('img', { name: 'Your Team hunt QR code' })).toHaveCount(0);
+  await expect(playerPage.getByRole('button', { name: 'Open camera', exact: true })).toHaveCount(0);
   await expect(playerPage.getByText('2 of 2 players connected.')).toBeVisible();
   await expect(playerPage.getByText('Target Player', { exact: true })).toBeVisible();
   await expect(playerPage.getByText('Private line 2.1', { exact: true })).toHaveCount(0);
   await playerPage.screenshot({ path: '.artifacts/review/team-connected-390.png', fullPage: true });
   await playerContext.close();
   await targetContext.close();
+});
+
+test('Team screen shows pending and completed points, penalties, rank, and members on phone and laptop', async ({ page }) => {
+  const state = await setup(page);
+  state.user = { ...admin, id: 'player', name: 'Test Player', email: 'player@example.com', role: 'player' };
+  const completedAt = '2026-12-10T09:30:00.000Z';
+  const penaltyAt = '2026-12-10T09:15:00.000Z';
+  state.game.run = { id: 'scored-run', startedAt: '2026-12-10T09:00:00.000Z', participantCount: 2,
+    reusedDialogueCount: 0, standings: [{ name: 'Cedar', rank: 1, completedAt, connected: 2, size: 2,
+      penalties: 7, awarded: 100, score: 93 }] };
+  state.playerMembers = [{ id: 'player', name: 'Test Player', self: true }];
+  state.playerPenalties = [{ scanner: 'Wrong Pair Player', points: 7, at: penaltyAt }];
+  state.playerPenaltyPoints = 7;
+  state.playerScore = -7;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/team');
+  await expect(page.getByRole('status')).toContainText('1 of 2 players connected.');
+  await expect(page.getByText('Test Player (you)', { exact: true })).toBeVisible();
+  await expect(page.getByText('0 awarded − 7 penalties = -7 points')).toBeVisible();
+  await expect(page.getByText('Finishing points are awarded when every player is connected.')).toBeVisible();
+  await expect(page.getByText('Wrong Pair Player: −7 points')).toBeVisible();
+  await expect(page.locator(`time[datetime="${penaltyAt}"]`)).toBeVisible();
+
+  state.playerMembers.push({ id: 'friend', name: 'Friend Player', self: false });
+  state.playerAwardedPoints = 100;
+  state.playerScore = 93;
+  state.playerRank = 1;
+  state.playerCompletedAt = completedAt;
+  await page.reload();
+  await expect(page.getByRole('status')).toContainText('2 of 2 players connected. Finished in place 1.');
+  await expect(page.getByText('Friend Player', { exact: true })).toBeVisible();
+  await expect(page.getByText('100 awarded − 7 penalties = 93 points')).toBeVisible();
+  await expect(page.getByText('Finishing points are awarded when every player is connected.')).toHaveCount(0);
+  await expect(page.getByText('Wrong Pair Player: −7 points')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: '.artifacts/review/team-score-phone.png', fullPage: true });
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.reload();
+  await expect(page.getByText('100 awarded − 7 penalties = 93 points')).toBeVisible();
+  await expect(page.getByText('Friend Player', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: '.artifacts/review/team-score-laptop.png', fullPage: true });
 });
 
 test('configuration drafts survive switching between game tabs', async ({ page }) => {

@@ -35,6 +35,9 @@ export async function setup(page: Page, signedIn = true) {
     ] }, participantCount: directoryFixtures.filter(user => user.role === 'player').length, run: null } as AdminGameState,
     playerDialogue: longDialogue, playerQRCodeToken: 'player-token',
     playerMembers: null as { id: string; name: string; self: boolean }[] | null,
+    playerPenalties: [] as { scanner: string; points: number; at: string }[],
+    playerPenaltyPoints: 0, playerAwardedPoints: 0, playerScore: 0,
+    playerRank: null as number | null, playerCompletedAt: null as string | null,
     playerError: null as number | null, gameRequests: 0, linkPosts: 0 };
   await page.route('**/api/**', async route => {
     const request = route.request();
@@ -79,7 +82,8 @@ export async function setup(page: Page, signedIn = true) {
       const result: PlayerGameState = { version: state.game.version, run: state.game.run ? { id: state.game.run.id,
         startedAt: state.game.run.startedAt, dialogue: state.playerDialogue, qrToken: state.playerQRCodeToken,
         members: state.playerMembers ?? [{ id: state.user?.id ?? 'player', name: state.user?.name ?? 'Test Player', self: true }], teamSize: 2,
-        penalties: [], penaltyPoints: 0, awardedPoints: 0, score: 0, rank: null, completedAt: null } : null };
+        penalties: state.playerPenalties, penaltyPoints: state.playerPenaltyPoints, awardedPoints: state.playerAwardedPoints,
+        score: state.playerScore, rank: state.playerRank, completedAt: state.playerCompletedAt } : null };
       return route.fulfill({ json: result });
     }
     if (path === '/api/game/link' && request.method() === 'POST') {
@@ -90,8 +94,9 @@ export async function setup(page: Page, signedIn = true) {
       state.playerMembers = [{ id: 'player', name: 'Test Player', self: true }, { id: 'target', name: 'Target Player', self: false }];
       return route.fulfill({ json: { version: state.game.version, run: {
         id: state.game.run.id, startedAt: state.game.run.startedAt, dialogue: state.playerDialogue,
-        qrToken: state.playerQRCodeToken, members: state.playerMembers, teamSize: 2, penalties: [], penaltyPoints: 0,
-        awardedPoints: 0, score: 0, rank: null, completedAt: null,
+        qrToken: state.playerQRCodeToken, members: state.playerMembers, teamSize: 2, penalties: state.playerPenalties,
+        penaltyPoints: state.playerPenaltyPoints, awardedPoints: state.playerAwardedPoints,
+        score: state.playerScore, rank: state.playerRank, completedAt: state.playerCompletedAt,
       }, message: 'Teams linked. Both groups are now connected.' } });
     }
     const data = path === '/api/config' ? { googleSignIn: false, passwordSignIn: true }
