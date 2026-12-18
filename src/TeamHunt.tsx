@@ -1,3 +1,4 @@
+import { Trivia } from './Trivia';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Navigate, NavLink, useLocation } from 'react-router-dom';
@@ -11,18 +12,25 @@ import { api, ApiError } from './account';
 import { useGamePolling, type PlayerGameState } from './game';
 
 export function TeamHunt({ denied, leader, children }: { denied: () => void; leader: boolean; children?: ReactNode }) {
+  const { pathname } = useLocation();
   return <div className="min-h-svh bg-background text-foreground">
     <header className="border-b px-5 py-4"><p className="font-serif text-2xl">madras madhve</p></header>
     <main className="mx-auto max-w-lg px-5 pt-6 pb-28">
-      {leader ? <><h2>Waiting for your team</h2><Description>Your game master will assign a team to you.</Description></>
+      {pathname === '/trivia' ? leader ? <Trivia denied={denied} /> : null : leader ? <LeaderWaiting denied={denied} />
         : <PlayerTeamHunt denied={denied} />}
       <div className="mt-10 border-t pt-5">{children}</div>
     </main>
-    <nav aria-label="Player navigation" className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-2 border-t bg-background pb-[env(safe-area-inset-bottom)]">
-      {([{ to: '/', label: 'Game', Icon: Gamepad2 }, { to: '/team', label: 'Team', Icon: Users }]).map(({ to, label, Icon }) =>
+    <nav aria-label="Player navigation" className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-3 border-t bg-background pb-[env(safe-area-inset-bottom)]">
+      {([{ to: '/', label: 'Game', Icon: Gamepad2 }, { to: '/team', label: 'Team', Icon: Users }, { to: '/trivia', label: 'Trivia', Icon: Gamepad2 }]).map(({ to, label, Icon }) =>
         <NavLink key={to} to={to} end className={({ isActive }) => 'flex min-h-18 flex-col items-center justify-center gap-1 no-underline ' + (isActive ? 'bg-secondary text-primary' : 'text-muted-foreground')}><Icon aria-hidden="true" className="size-5" />{label}</NavLink>)}
     </nav>
   </div>;
+}
+
+function LeaderWaiting({ denied }: { denied: () => void }) {
+  const { error } = useGamePolling<PlayerGameState>('/api/game', denied);
+  return <><h2>Waiting for your team</h2><Description>Your game master will assign a team to you.</Description>
+    {error && <AccountError>{error}</AccountError>}</>;
 }
 
 function PlayerTeamHunt({ denied }: { denied: () => void }) {

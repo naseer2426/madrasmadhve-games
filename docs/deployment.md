@@ -3,6 +3,8 @@
 Cloudflare Builds connects both Workers to this repository. The test Worker
 tracks `test`; the production Worker tracks `main`. Preview builds are disabled.
 Both environments use Workers Free and separate D1 databases in APAC.
+Trivia uses separate SQLite-backed Durable Object namespaces in each environment.
+Wrangler applies the `trivia-v1` class migration during the normal build deployment.
 
 Each deployment validates the configuration, builds assets, applies D1 migrations,
 then deploys the Worker. Reverting code does not revert database migrations.
