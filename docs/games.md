@@ -38,5 +38,37 @@ Configuration edits apply to the next run.
 Visible player and admin game screens refresh about every two seconds, with
 backoff after failures and an immediate refresh when the page returns to the
 foreground.
-Existing content stays visible during temporary failures. Buzzer synchronization
-is outside this implementation.
+Existing content stays visible during temporary failures.
+
+## Trivia
+
+Admins open Trivia to control the buzzers. Open buzzers starts a new question;
+Reset buzzers clears the order and closes them. Open presentation opens an empty
+question slide in another tab, with the same controls and a full-screen button.
+Questions, configuration, scoring, and slide navigation will be added later.
+A future slide reveal can use the existing `open` action and question ID.
+
+Leaders open the Trivia tab and tap Buzz once per question. Non-leaders have an
+empty Trivia view. WebSockets send question state and results. Reconnecting
+restores the current question and any recorded buzz. The server checks the live
+session and role on every message and before broadcasting state.
+
+Earlier game polls collect client send/receive and server receive/send times.
+The device averages the last 20 NTP offset estimates and stores them in
+localStorage. Trivia also samples its WebSocket connection every 15 seconds.
+Samples expire after 30 minutes. A device clock change clears old samples, and a
+fresh connection must obtain a sample before buzzing. Devices without browser
+storage can still use samples in memory.
+
+Each buzz sends the device tap time and correction. The server ranks corrected
+times and accepts only one buzz per leader, including across tabs. The first
+accepted buzz starts a 700 ms collection window. After that deadline, the order
+is final and later arrivals are rejected. Exact corrected-time ties use arrival
+time, then user ID. The deadline and current question survive server restarts in
+a SQLite-backed Durable Object. `BUZZ_WINDOW_MS` in `worker/trivia.ts` sets the
+window for future experiments.
+
+Timing assumes similar upload and download delays and honest client timestamps.
+Averaging reduces variation but cannot remove persistent network asymmetry.
+The server rejects corrected times before opening or implausibly far from
+receipt. This does not make client-reported timing tamper-proof.

@@ -1,3 +1,4 @@
+import { AdminTrivia } from './Trivia';
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, api, auth, type Config, type User } from './account';
 import { ParticipantLayout, AccountError } from './ParticipantLayout';
@@ -55,7 +56,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (profile?.role === 'admin' && !['/admin/users', '/admin/game/control', '/admin/game/configuration'].includes(path))
+    if (profile?.role === 'admin' && !['/admin/users', '/admin/game/control', '/admin/game/configuration', '/admin/trivia', '/admin/trivia/presentation'].includes(path))
       navigate('/admin/game/control', { replace: true });
     if (profile && profile.role !== 'admin' && path.startsWith('/admin')) navigate('/', { replace: true });
   }, [profile, path, navigate]);
@@ -79,6 +80,7 @@ export function App() {
   const admin = profile?.role === 'admin';
   const directory = admin && path === '/admin/users';
   if (directory) return <Users key={profile.id} currentId={profile.id} refreshAccount={refresh} signOut={signOut} signingOut={busy} accountError={error} />;
+  if (admin && path.startsWith('/admin/trivia')) return <AdminTrivia key={profile.id} denied={denied} presentation={path.endsWith('/presentation')} signOut={signOut} signingOut={busy} accountError={error} />;
   if (admin) return <Games key={profile.id} configuration={path === '/admin/game/configuration'} denied={denied} signOut={signOut} signingOut={busy} accountError={error} />;
   if (profile) return <TeamHunt key={profile.id} denied={denied} leader={profile.role === 'leader'}>
     <p className="mb-3 text-xs wrap-anywhere">Signed in as {profile.email}</p>
