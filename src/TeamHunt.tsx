@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Navigate, NavLink, useLocation } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
-import { Gamepad2, QrCode, Users } from 'lucide-react';
+import { Gamepad2, Users } from 'lucide-react';
 import { AccountError, Description } from './ParticipantLayout';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -18,8 +18,8 @@ export function TeamHunt({ denied, leader, children }: { denied: () => void; lea
         : <PlayerTeamHunt denied={denied} />}
       <div className="mt-10 border-t pt-5">{children}</div>
     </main>
-    <nav aria-label="Player navigation" className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-3 border-t bg-background pb-[env(safe-area-inset-bottom)]">
-      {([{ to: '/', label: 'Game', Icon: Gamepad2 }, { to: '/link', label: 'Link', Icon: QrCode }, { to: '/team', label: 'Team', Icon: Users }]).map(({ to, label, Icon }) =>
+    <nav aria-label="Player navigation" className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-2 border-t bg-background pb-[env(safe-area-inset-bottom)]">
+      {([{ to: '/', label: 'Game', Icon: Gamepad2 }, { to: '/team', label: 'Team', Icon: Users }]).map(({ to, label, Icon }) =>
         <NavLink key={to} to={to} end className={({ isActive }) => 'flex min-h-18 flex-col items-center justify-center gap-1 no-underline ' + (isActive ? 'bg-secondary text-primary' : 'text-muted-foreground')}><Icon aria-hidden="true" className="size-5" />{label}</NavLink>)}
     </nav>
   </div>;
@@ -38,7 +38,7 @@ function PlayerTeamHunt({ denied }: { denied: () => void }) {
     setScanning(false); setLinkError(''); setMessage('');
     let code: { game?: string; runId?: string; token?: string };
     try { code = JSON.parse(value); if (code?.game !== 'team-hunt' || !code.runId || !code.token) throw new Error(); }
-    catch { setLinkError('This is not a Team hunt QR code. Scan a player’s code in the Link tab.'); return; }
+    catch { setLinkError('This is not a Team hunt QR code. Scan a player’s code in the Game tab.'); return; }
     setBusy(true);
     try {
       const next = await api<PlayerGameState & { message: string }>('/api/game/link', {
@@ -50,20 +50,15 @@ function PlayerTeamHunt({ denied }: { denied: () => void }) {
       setLinkError(err instanceof Error ? err.message : 'Could not link. Try scanning again.'); reload();
     } finally { setBusy(false); }
   }
+  if (pathname === '/link') return <Navigate to="/" replace />;
   return <>
     {run ? <section aria-label="Team hunt">
-      <h2 className="text-2xl font-semibold">{pathname === '/link' ? 'Link' : pathname === '/team' ? 'Your team' : 'Team hunt'}</h2>
-      {pathname === '/link' ? <>
-        <p className="my-4">Let another player scan your code, or scan theirs to link your groups.</p>
-        {run.qrToken ? <Card className="my-5 items-center bg-white p-5"><QRCodeSVG role="img" title="Your Team hunt QR code" value={JSON.stringify({ game: 'team-hunt', runId: run.id, token: run.qrToken })} size={240} level="M" marginSize={4} className="h-auto w-full max-w-64" /></Card>
-          : <Alert className="my-4 p-4">The game master needs to restart this run to enable QR linking.</Alert>}
-        {scanning ? <Camera key={run.id} onScan={value => void link(value)} onError={setLinkError} onClose={() => setScanning(false)} />
-          : <Button className="w-full" disabled={busy || !run.qrToken || run.rank !== null} onClick={() => { setLinkError(''); setMessage(''); setScanning(true); }}>{busy ? 'Linking…' : 'Open camera'}</Button>}
-        {run.rank !== null && <p className="mt-4">Your team has finished in place {run.rank}.</p>}
-      </> : pathname === '/team' ? <>
+      <h2 className="text-2xl font-semibold">{pathname === '/team' ? 'Your team' : 'Team hunt'}</h2>
+      {pathname === '/team' ? <>
         <p className="my-4" role="status">{run.members.length} of {run.teamSize} players connected{run.rank !== null ? `. Finished in place ${run.rank}.` : '.'}</p>
+        <h3 className="mt-6 font-semibold">Team members</h3>
         <Card className="my-4 p-4"><ul className="space-y-3">{run.members.map(member => <li key={member.id} className="wrap-anywhere">{member.name}{member.self ? ' (you)' : ''}</li>)}</ul></Card>
-        <h3 className="mt-6 font-semibold">Points</h3>
+        <h3 className="mt-6 font-semibold">Score</h3>
         <p className="my-2">{run.awardedPoints} awarded − {run.penaltyPoints} penalties = {run.score} points</p>
         {!run.rank && <p className="text-muted-foreground">Finishing points are awarded when every player is connected.</p>}
         <h3 className="mt-6 font-semibold">Wrong links</h3>
@@ -71,7 +66,13 @@ function PlayerTeamHunt({ denied }: { denied: () => void }) {
           : <p className="mt-2 text-muted-foreground">No penalties so far.</p>}
       </> : <>
         <blockquote className="my-5 border-l-3 border-primary bg-lilac p-4 text-[1.2rem] whitespace-pre-wrap text-primary wrap-anywhere">{run.dialogue}</blockquote>
-        <Description>Talk to other players to find the people whose dialogues come from the same movie or show. Scan their QR codes in Link to connect your groups.</Description>
+        <p className="my-4 text-muted-foreground">Talk to other players to find the people whose dialogues come from the same movie or show.</p>
+        <p className="my-4">Let another player scan your code, or scan theirs to link your groups.</p>
+        {run.qrToken ? <Card className="my-5 items-center bg-white p-5"><QRCodeSVG role="img" title="Your Team hunt QR code" value={JSON.stringify({ game: 'team-hunt', runId: run.id, token: run.qrToken })} size={240} level="M" marginSize={4} className="h-auto w-full max-w-64" /></Card>
+          : <Alert className="my-4 p-4">The game master needs to restart this run to enable QR linking.</Alert>}
+        {scanning ? <Camera key={run.id} onScan={value => void link(value)} onError={setLinkError} onClose={() => setScanning(false)} />
+          : <Button className="w-full" disabled={busy || !run.qrToken || run.rank !== null} onClick={() => { setLinkError(''); setMessage(''); setScanning(true); }}>{busy ? 'Linking…' : 'Open camera'}</Button>}
+        {run.rank !== null && <p className="mt-4">Your team has finished in place {run.rank}.</p>}
       </>}
     </section> : <><h2>{data ? 'Signed in' : 'Loading game…'}</h2><Description>Your game master will let you know when it's time to play.</Description></>}
     {message && <Alert role="status" className="mt-4 p-4">{message}</Alert>}
