@@ -42,6 +42,7 @@ export async function setup(page: Page, signedIn = true) {
   await page.route('**/api/**', async route => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
+    if (path === '/api/admin/circle') return route.fulfill({ json: { version: 0, multipliers: [3, 5, 10], teams: [], rounds: [], adjustments: [], leaders: [] } });
     if (path === '/api/me' && state.hold) await state.hold;
     if (path === '/api/admin/users' && state.listError) {
       return route.fulfill({ status: state.listError, json: { message: 'Directory temporarily unavailable.' } });
