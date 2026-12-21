@@ -1,3 +1,4 @@
+import { recordClock } from './clock';
 import { createAuthClient } from 'better-auth/react';
 import { usernameClient } from 'better-auth/client/plugins';
 
@@ -27,7 +28,15 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(url: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(url, { cache: 'no-store', ...options });
+  const deviceTime = Date.now();
+  const headers = new Headers(options?.headers);
+  headers.set('X-Device-Time', String(deviceTime));
+  const response = await fetch(url, { cache: 'no-store', ...options, headers });
+  const received = Date.now();
+  const serverReceived = response.headers.get('X-Server-Received');
+  const serverSent = response.headers.get('X-Server-Sent');
+  if (response.ok && serverReceived !== null && serverSent !== null)
+    recordClock(deviceTime, Number(serverReceived), Number(serverSent), received);
   if (!response.ok) {
     const body = await response.json().catch(() => null) as { error?: unknown; message?: unknown } | null;
     const messages: Record<number, string> = {

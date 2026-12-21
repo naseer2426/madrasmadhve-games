@@ -32,6 +32,17 @@ export async function accessApi(request: Request, env: AuthEnv) {
     .bind(session.user.id).first<UserRow>();
   if (!current) return json({ message: 'Sign in to continue.' }, 401);
   const url = new URL(request.url);
+  if (url.pathname === '/api/trivia/socket') {
+    const user = publicUser(current, env);
+    if (!['admin', 'leader'].includes(user.role)) return json({ message: 'Leader or admin access required.' }, 403);
+    if (request.method !== 'GET' || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket')
+      return json({ message: 'WebSocket required.' }, 426);
+    if (request.headers.get('Origin') !== new URL(env.APP_URL).origin) return json({ message: 'Invalid origin.' }, 403);
+    if (!env.TRIVIA) return json({ message: 'Trivia is unavailable.' }, 503);
+    const socketHeaders = new Headers(request.headers);
+    socketHeaders.set('X-Trivia-Identity', JSON.stringify({ id: user.id, name: user.name, role: user.role, sessionId: session.session.id }));
+    return env.TRIVIA.get(env.TRIVIA.idFromName('trivia')).fetch(new Request(request, { headers: socketHeaders }));
+  }
   if (url.pathname === '/api/me') {
     if (request.method !== 'GET') return json({ message: 'Method not allowed.' }, 405);
     return json({ user: publicUser(current, env), roles });

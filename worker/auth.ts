@@ -11,6 +11,7 @@ export function localTest(env: AuthEnv) {
 }
 
 export interface AuthEnv {
+  TRIVIA?: DurableObjectNamespace;
   DB: D1Database;
   APP_URL: string;
   BETTER_AUTH_SECRET?: string;

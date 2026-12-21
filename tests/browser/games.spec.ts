@@ -100,7 +100,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
   });
 }
 
-test('leaders wait for assignment and do not poll or display a legacy dialogue', async ({ page }) => {
+test('leaders collect clock samples while waiting without displaying a legacy dialogue', async ({ page }) => {
   const state = await setup(page);
   state.user = { ...admin, id: 'leader', role: 'leader', username: 'testleader' };
   state.playerDialogue = 'Legacy dialogue must stay hidden from leaders.';
@@ -109,7 +109,7 @@ test('leaders wait for assignment and do not poll or display a legacy dialogue',
   await expect(page.getByRole('heading', { name: 'Waiting for your team', exact: true })).toBeVisible();
   await expect(page.getByText('Your game master will assign a team to you.', { exact: true })).toBeVisible();
   await expect(page.getByRole('blockquote')).toHaveCount(0);
-  expect(state.gameRequests).toBe(0);
+  await expect.poll(() => state.gameRequests).toBeGreaterThan(0);
   expect(state.game.participantCount).toBe(state.users.filter(user => user.role === 'player').length);
 });
 
