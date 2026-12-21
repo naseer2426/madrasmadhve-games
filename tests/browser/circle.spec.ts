@@ -20,6 +20,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
         if (path.endsWith('/adjust')) { state.teams[0].balance += body.amount; state.adjustments.push({ teamId: body.teamId, amount: body.amount, reason: body.reason, actor: 'admin', at: new Date().toISOString() }); }
         if (path.endsWith('/start')) state.rounds.push({ id: 'round-1', multiplier: 3, phase: 'send', circles: [['a', 'b']], sends: {}, returns: {} });
         if (path.endsWith('/config')) state.multipliers = body.multipliers;
+        if (path.endsWith('/reset')) { state.previousRounds = state.rounds; state.rounds = []; }
         state.version++;
       }
       return route.fulfill({ json: state });
@@ -53,6 +54,12 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     await page.getByLabel('Round 2 multiplier').fill('7');
     await page.getByRole('button', { name: 'Save round multipliers' }).click();
     await expect(page.getByLabel('Round 2 multiplier')).toHaveValue('7');
+    await page.getByRole('link', { name: 'Control', exact: true }).click();
+    await page.getByRole('button', { name: 'Reset circle rounds', exact: true }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Reset circle rounds', exact: true }).click();
+    await page.getByLabel('Round to inspect').selectOption('round-1');
+    await expect(page.getByRole('img', { name: /^Circle 1:/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Start round 1', exact: true })).toBeEnabled();
   });
 }
 

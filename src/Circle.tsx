@@ -27,7 +27,7 @@ export function AdminCircle({ configuration, denied }: { configuration: boolean;
   const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
   const latest = data?.rounds.at(-1);
-  const inspected = selected === 'latest' ? latest : [...(data?.previousRounds ?? []), ...(data?.rounds ?? [])].find(round => round.id === selected) ?? latest;
+  const inspected = (selected === 'latest' ? latest : [...(data?.previousRounds ?? []), ...(data?.rounds ?? [])].find(round => round.id === selected)) ?? latest ?? data?.previousRounds?.at(-1);
   async function mutate(action: string, body: Record<string, unknown> = {}) {
     setBusy(true); setError(''); setMessage('');
     try {
