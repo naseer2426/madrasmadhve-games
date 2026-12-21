@@ -76,6 +76,7 @@ before(async () => {
 });
 
 beforeEach(async () => {
+  await db.prepare(`UPDATE circle_state SET version = 0, data = '{"multipliers":[3,5,10],"teams":[],"rounds":[],"adjustments":[]}' WHERE id = 1`).run();
   await db.prepare('DELETE FROM session').run();
   await db.prepare('DELETE FROM user').run();
   await db.prepare("UPDATE game_state SET version = 0, config = ?, run = NULL WHERE id = 1")
@@ -548,9 +549,8 @@ test('singleton teams share first place and receive first-place points', async (
   const started = await request('/api/admin/game/start', { method: 'POST', cookieHeader: admin.cookie,
     body: { version: (await saved.json()).version } });
   assert.equal(started.status, 200, await started.clone().text());
-  const results = await Promise.all(players.map(user => request('/api/game', { cookieHeader: user.cookie })));
-  for (const response of results) {
-    const { run } = await response.json();
+  for (const user of players) {
+    const { run } = await (await request('/api/game', { cookieHeader: user.cookie })).json();
     assert.equal(run.rank, 1);
     assert.equal(run.awardedPoints, 10);
     assert.equal(run.members.length, 1);
@@ -612,4 +612,155 @@ test('migration converts legacy dialogue values and preserves active run snapsho
   } finally {
     await legacy.dispose();
   }
+});
+
+async function circleSetup() {
+  const admin = await createUser('admin');
+  const leaders = [await createUser('leader'), await createUser('leader')];
+  const players = [await createUser(), await createUser()];
+  const call = async (action, body = {}, user = admin, version) => {
+    const state = await (await request('/api/admin/circle', { cookieHeader: admin.cookie })).json();
+    return request(user === admin ? '/api/admin/circle/' + action : '/api/game/circle/' + action, {
+      method: 'POST', cookieHeader: user.cookie, body: { version: version ?? state.version, ...body },
+    });
+  };
+  await request('/api/admin/game/config', { method: 'PUT', cookieHeader: admin.cookie, body: { ...configBody(0, teamsWith(2)), allottedPoints: [100, 50], wrongLinkPenalty: 5 } });
+  await request('/api/admin/game/start', { method: 'POST', cookieHeader: admin.cookie, body: { version: 1 } });
+  const imported = await call('import');
+  assert.equal(imported.status, 200, await imported.clone().text());
+  let state = await imported.json();
+  for (let i = 0; i < 2; i++) {
+    const response = await call('leader', { teamId: state.teams[i].id, leaderId: leaders[i].id });
+    assert.equal(response.status, 200, await response.clone().text());
+    state = await response.json();
+  }
+  return { admin, leaders, players, call, state };
+}
+
+test('circle plays three rounds, multiplies sends, settles returns and preserves scores', async () => {
+  const { admin, leaders, players, call, state: initial } = await circleSetup();
+  assert.deepEqual(initial.teams.map(team => team.balance), [100, 100]);
+  assert.equal((await call('config', { multipliers: [2, 3, 4] })).status, 200);
+  let state;
+  for (let i = 0; i < 3; i++) {
+    state = await (await call('start')).json();
+    const round = state.rounds.at(-1);
+    assert.equal(round.multiplier, i + 2);
+    assert.equal((await call('start')).status, 400);
+    assert.equal((await call('reset')).status, 400);
+    assert.equal((await call('config', { multipliers: [1, 1, 1] })).status, 400);
+    const before = state.teams.map(team => team.balance);
+    for (const leader of leaders) {
+      const result = await call('decide', { roundId: round.id, phase: 'send', amount: 10 }, leader);
+      assert.equal(result.status, 200, await result.clone().text());
+    }
+    state = await (await request('/api/admin/circle', { cookieHeader: admin.cookie })).json();
+    assert.deepEqual(state.teams.map(team => team.balance), before.map(value => value - 10 + 10 * (i + 2)));
+    assert.equal(state.rounds.at(-1).phase, 'return');
+    for (const leader of leaders) assert.equal((await call('decide', { roundId: round.id, phase: 'return', amount: 7 }, leader)).status, 200);
+    const player = await (await request('/api/game/circle', { cookieHeader: players[0].cookie })).json();
+    assert.equal(player.round.phase, 'complete');
+    assert.equal(player.canDecide, false);
+    assert.equal(player.round.receivedBack, 7);
+    assert.equal(typeof player.round.senderName, 'string');
+    assert.equal(JSON.stringify(player).includes('circles'), false);
+    assert.equal(JSON.stringify(player).includes('leaderId'), false);
+  }
+  assert.equal((await call('start')).status, 400);
+  state = await (await request('/api/admin/circle', { cookieHeader: admin.cookie })).json();
+  assert.deepEqual(state.teams.map(team => team.balance), [160, 160]);
+  const reset = await (await call('reset')).json();
+  assert.equal(reset.rounds.length, 0);
+  assert.equal(reset.previousRounds.length, 3);
+  assert.deepEqual(reset.teams.map(team => team.balance), [160, 160]);
+  await request('/api/admin/game/end', { method: 'POST', cookieHeader: admin.cookie, body: { version: 2 } });
+  assert.equal((await (await request('/api/game/circle', { cookieHeader: leaders[0].cookie })).json()).team.balance, 160);
+});
+
+test('circle restricts decisions to assigned current leaders and prevents stale or duplicate writes', async () => {
+  const { admin, leaders, players, call, state } = await circleSetup();
+  const outsider = await createUser('leader');
+  assert.equal((await call('leader', { teamId: state.teams[1].id, leaderId: leaders[0].id })).status, 400);
+  assert.equal((await call('leader', { teamId: state.teams[1].id, leaderId: players[0].id })).status, 400);
+  const started = await (await call('start')).json();
+  const body = { roundId: started.rounds[0].id, phase: 'send', amount: 10 };
+  assert.equal((await request('/api/admin/circle', { cookieHeader: players[0].cookie })).status, 403);
+  assert.equal((await call('decide', body, players[0])).status, 400);
+  assert.equal((await call('decide', body, outsider)).status, 400);
+  assert.equal((await request('/api/admin/circle/adjust', { method: 'POST', cookieHeader: leaders[0].cookie, body: { version: started.version } })).status, 403);
+  assert.equal((await call('decide', { ...body, amount: 101 }, leaders[0])).status, 400);
+  assert.equal((await call('decide', { ...body, amount: -1 }, leaders[0])).status, 400);
+  assert.equal((await call('decide', { ...body, amount: 0.5 }, leaders[0])).status, 400);
+  const results = await Promise.all(leaders.map(leader => call('decide', body, leader, started.version)));
+  assert.deepEqual(results.map(response => response.status).sort(), [200, 409]);
+  const accepted = leaders[results.findIndex(response => response.status === 200)];
+  const rejected = leaders[results.findIndex(response => response.status === 409)];
+  assert.equal((await call('decide', body, accepted)).status, 400);
+  assert.equal((await call('decide', body, rejected)).status, 200);
+  assert.equal((await call('decide', body, accepted)).status, 400);
+  await db.prepare("UPDATE user SET role = 'player' WHERE id = ?").bind(accepted.id).run();
+  assert.equal((await call('decide', { ...body, phase: 'return' }, accepted)).status, 400);
+  await call('leader', { teamId: state.teams[leaders.indexOf(accepted)].id, leaderId: outsider.id });
+  assert.equal((await call('decide', { ...body, phase: 'return' }, outsider)).status, 200);
+  const visible = await (await request('/api/game/circle', { cookieHeader: accepted.cookie })).json();
+  assert.equal(visible.team, null);
+  assert.equal((await request('/api/admin/circle/adjust', { method: 'POST', cookieHeader: admin.cookie, requestOrigin: 'https://wrong.example', body: {} })).status, 403);
+});
+
+test('admin adjustments support negative balances, reasons, stale rejection and safe integer bounds', async () => {
+  const { admin, leaders, call, state } = await circleSetup();
+  const teamId = state.teams[0].id;
+  assert.equal((await call('adjust', { teamId, amount: -150, reason: 'Penalty' })).status, 200);
+  const changed = await (await call('adjust', { teamId, amount: 5, reason: 'Correction' })).json();
+  assert.equal(changed.teams[0].balance, -45);
+  assert.equal(changed.adjustments[0].actor, admin.id);
+  assert.equal(changed.adjustments[0].reason, 'Penalty');
+  assert.equal((await call('adjust', { teamId, amount: 5, reason: 'Retry' }, admin, state.version)).status, 409);
+  for (const amount of [0, 0.1, '10', Number.MAX_SAFE_INTEGER + 1]) assert.equal((await call('adjust', { teamId, amount, reason: 'Invalid' })).status, 400);
+  assert.equal((await call('adjust', { teamId, amount: 1, reason: '' })).status, 400);
+  assert.equal((await call('config', { multipliers: [1, 0, 2] })).status, 400);
+  assert.equal((await call('import')).status, 400);
+  const started = await (await call('start')).json();
+  const body = { roundId: started.rounds[0].id, phase: 'send' };
+  assert.equal((await call('decide', { ...body, amount: 1 }, leaders[0])).status, 400);
+  assert.equal((await call('decide', { ...body, amount: 0 }, leaders[0])).status, 200);
+  assert.equal((await call('adjust', { teamId, amount: Number.MAX_SAFE_INTEGER, reason: 'Large balance' })).status, 200);
+  assert.equal((await call('adjust', { teamId, amount: 46, reason: 'Overflow' })).status, 400);
+  const secondTeam = state.teams[1].id;
+  assert.equal((await call('adjust', { teamId: secondTeam, amount: Number.MAX_SAFE_INTEGER - 100, reason: 'Large balance' })).status, 200);
+  assert.equal((await call('decide', { ...body, amount: Number.MAX_SAFE_INTEGER }, leaders[1])).status, 400);
+  const unchanged = await (await request('/api/game/circle', { cookieHeader: leaders[1].cookie })).json();
+  assert.equal(unchanged.team.balance, Number.MAX_SAFE_INTEGER);
+  assert.equal(unchanged.round.sent, null);
+  assert.equal(unchanged.round.senderName, null);
+});
+
+test('circle uses directed chains for multiplied incoming points and reverse returns', async () => {
+  const admin = await createUser('admin');
+  const leaders = await Promise.all(Array.from({ length: 5 }, () => createUser('leader')));
+  const teams = leaders.map((leader, i) => ({ id: `team-${i}`, name: `Team ${i}`, leaderId: leader.id, members: [], balance: 100 }));
+  await db.prepare('UPDATE circle_state SET data = ? WHERE id = 1').bind(JSON.stringify({ multipliers: [3, 5, 10], teams, rounds: [], adjustments: [] })).run();
+  let response = await request('/api/admin/circle/start', { method: 'POST', cookieHeader: admin.cookie, body: { version: 0 } });
+  assert.equal(response.status, 200);
+  let state = await response.json();
+  assert.equal(state.rounds[0].circles.flat().length, 5);
+  assert.equal(new Set(state.rounds[0].circles.flat()).size, 5);
+  assert.ok(state.rounds[0].circles.every(circle => circle.length >= 2));
+  const round = state.rounds[0];
+  const next = {}, previous = {};
+  for (const circle of round.circles) for (let i = 0; i < circle.length; i++) {
+    next[circle[i]] = circle[(i + 1) % circle.length];
+    previous[circle[i]] = circle[(i + circle.length - 1) % circle.length];
+  }
+  const sends = Object.fromEntries(teams.map((team, i) => [team.id, i + 1]));
+  const returns = Object.fromEntries(teams.map((team, i) => [team.id, i + 6]));
+  for (const phase of ['send', 'return']) for (let i = 0; i < teams.length; i++) {
+    const snapshot = await (await request('/api/admin/circle', { cookieHeader: admin.cookie })).json();
+    response = await request('/api/game/circle/decide', { method: 'POST', cookieHeader: leaders[i].cookie,
+      body: { version: snapshot.version, roundId: round.id, phase, amount: (phase === 'send' ? sends : returns)[teams[i].id] } });
+    assert.equal(response.status, 200, await response.clone().text());
+  }
+  state = await (await request('/api/admin/circle', { cookieHeader: admin.cookie })).json();
+  for (const team of state.teams) assert.equal(team.balance, 100 - sends[team.id] + sends[previous[team.id]] * 3 - returns[team.id] + returns[next[team.id]]);
+  assert.equal(state.rounds[0].phase, 'complete');
 });

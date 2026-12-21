@@ -72,3 +72,46 @@ Timing assumes similar upload and download delays and honest client timestamps.
 Averaging reduces variation but cannot remove persistent network asymmetry.
 The server rejects corrected times before opening or implausibly far from
 receipt. This does not make client-reported timing tamper-proof.
+
+## What goes around comes around
+
+Finish Team hunt before ending it, then use Import finished Team hunt in Game
+Control. This copies the teams, participants, finishing points, and penalties
+into persistent balances. Import happens once. Ending or restarting Team hunt
+does not change these balances or team memberships.
+
+Set each leader's role to Leader in Users. In Game Control, choose one leader
+for each imported team. A leader can control one team. Only the assigned user
+with the current Leader role can submit that team's decisions. Admins can replace
+a leader during a round if someone leaves or loses access. Players can see their
+own team's balance and decisions in the Circle tab.
+
+Admins start each of three rounds. Each start shuffles teams into closed circles
+with at least two teams each. Every team sends to one hidden recipient and
+receives from one hidden sender. Leaders choose whole points within their
+available balance, including zero. Submitting spends those points immediately.
+When all teams have sent, recipients receive the multiplied amounts together.
+The sender's team name is revealed with the receipt. Leaders then choose points
+to return to their original sender. Returns spend
+points immediately and settle together without a multiplier. Decisions are final
+for that phase. Negative balances can send or return only zero until funded.
+
+Game Configuration has separate outgoing multipliers for rounds 1, 2, and 3.
+Defaults are 3, 5, and 10. Set whole multipliers from 1 to 1,000 between rounds.
+Started rounds retain their multiplier. Admin Control shows the circles, outgoing
+arrows, submission progress, and amounts sent, received, and returned. The round
+selector retains earlier circles. After a completed round, Reset circle rounds
+starts another three-round game with the current balances and leaders. Earlier
+circles remain available for inspection.
+
+### Adjust team points
+
+Game Control has a separate points adjustment section for imported teams.
+Choose a team, enter a signed whole number, add a reason, and review the change.
+Positive numbers add points and negative numbers subtract points. Adjustments
+apply immediately, including during a round, and can make balances negative.
+They do not change decisions already submitted. History records the team,
+amount, reason, admin account ID, and time. Add a balancing adjustment to undo
+a mistake. Balances and calculations must stay within JavaScript's safe integer
+range. Circle decisions, balances, and admin adjustments survive refreshes and
+Worker restarts in D1. Writes reject stale versions to prevent duplicate spending.

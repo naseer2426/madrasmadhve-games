@@ -1,3 +1,4 @@
+import { AdminCircle } from './Circle';
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { api, ApiError } from './account';
@@ -139,5 +140,6 @@ export function Games({ configuration, denied, signOut, signingOut, accountError
         : <Button disabled={busy || stale || Boolean(draft)} onClick={() => void mutate('start')}>{busy ? 'Starting…' : 'Start Team hunt'}</Button>}
       {draft && <p className="mt-3 text-muted-foreground">You have unsaved configuration changes.</p>}
     </Card>)}
+    <AdminCircle configuration={configuration} denied={denied} />
   </AdminLayout>;
 }
