@@ -1,0 +1,53 @@
+{
+  "featureCommit": "7f139cd",
+  "testCommit": "068a63b71c2fdee11398f9d564252bb640b16d66",
+  "deploymentId": "cd4135ff-73f9-4cb6-939e-686ec8ba96d1",
+  "workerVersion": "0d8a2075-faf8-4bf5-a9ac-f2ff4a318950",
+  "versionConfirmedBeforeAndAfter": true,
+  "local": {
+    "check": "passed",
+    "build": "passed",
+    "apiAndTimingTests": {
+      "passed": 32,
+      "failed": 0
+    },
+    "browserTests": {
+      "passed": 52,
+      "failed": 0
+    },
+    "realWebSocketHappyPath": {
+      "checkedAt": "2026-12-18T11:43:28.313Z",
+      "base": "http://localhost:8787",
+      "result": "Earlier game polls populated clock samples. Two leaders buzzed over real WebSockets; admin and leaders received the final order. Reconnect retained the buzz. Reset closed buzzers. Empty presentation opened. Phone and laptop views fit.",
+      "limitations": [
+        "Chromium only",
+        "No real mobile network or projector tested"
+      ]
+    }
+  },
+  "deployed": {
+    "checkedAt": "2026-12-18T11:45:11.989Z",
+    "base": "https://test.madrasmadhve-games.com",
+    "result": "Earlier game polls populated clock samples. Two leaders buzzed over real WebSockets; admin and leaders received the final order. Reconnect retained the buzz. Reset closed buzzers. Empty presentation opened. Phone and laptop views fit.",
+    "limitations": [
+      "Chromium only",
+      "No real mobile network or projector tested"
+    ]
+  },
+  "sharedTestContainsUnrelatedHistory": true,
+  "cleanup": "Reset the Trivia question, signed out review sessions, and removed only disposable accounts created for this check. Existing Team Hunt state was unchanged.",
+  "screenshots": [
+    "leader-open-phone.png",
+    "leader-order-phone.png",
+    "admin-order-phone.png",
+    "admin-order-laptop.png",
+    "presentation-phone.png",
+    "presentation-laptop.png"
+  ],
+  "limitations": [
+    "Clock correction assumes similar upload and download delays.",
+    "Client-reported timing assumes honest participants.",
+    "Server restart recovery follows persisted state and alarms; no forced platform restart was performed.",
+    "No configuration, question content, or scoring in this change."
+  ]
+}

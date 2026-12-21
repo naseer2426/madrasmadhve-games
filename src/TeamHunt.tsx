@@ -1,3 +1,4 @@
+import { PlayerCircle } from './Circle';
 import { Trivia } from './Trivia';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -16,12 +17,12 @@ export function TeamHunt({ denied, leader, children }: { denied: () => void; lea
   return <div className="min-h-svh bg-background text-foreground">
     <header className="border-b px-5 py-4"><p className="font-serif text-2xl">madras madhve</p></header>
     <main className="mx-auto max-w-lg px-5 pt-6 pb-28">
-      {pathname === '/trivia' ? leader ? <Trivia denied={denied} /> : null : leader ? <LeaderWaiting denied={denied} />
+      {pathname === '/circle' ? <PlayerCircle denied={denied} /> : pathname === '/trivia' ? leader ? <Trivia denied={denied} /> : null : leader ? <LeaderWaiting denied={denied} />
         : <PlayerTeamHunt denied={denied} />}
       <div className="mt-10 border-t pt-5">{children}</div>
     </main>
-    <nav aria-label="Player navigation" className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-3 border-t bg-background pb-[env(safe-area-inset-bottom)]">
-      {([{ to: '/', label: 'Game', Icon: Gamepad2 }, { to: '/team', label: 'Team', Icon: Users }, { to: '/trivia', label: 'Trivia', Icon: Gamepad2 }]).map(({ to, label, Icon }) =>
+    <nav aria-label="Player navigation" className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t bg-background pb-[env(safe-area-inset-bottom)]">
+      {([{ to: '/', label: 'Game', Icon: Gamepad2 }, { to: '/team', label: 'Team', Icon: Users }, { to: '/trivia', label: 'Trivia', Icon: Gamepad2 }, { to: '/circle', label: 'Circle', Icon: Gamepad2 }]).map(({ to, label, Icon }) =>
         <NavLink key={to} to={to} end className={({ isActive }) => 'flex min-h-18 flex-col items-center justify-center gap-1 no-underline ' + (isActive ? 'bg-secondary text-primary' : 'text-muted-foreground')}><Icon aria-hidden="true" className="size-5" />{label}</NavLink>)}
     </nav>
   </div>;
