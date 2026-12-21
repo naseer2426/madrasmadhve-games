@@ -1,0 +1,52 @@
+{
+  "featureCommit": "3b5d5bba7ffc9cff1cab8ac174aca306ea85ebb9",
+  "testCommit": "28e1a678b41cf52d4eda466427629f566a07dd00",
+  "deploymentId": "d4c936ea-4c47-4dc0-8194-fe3dbc64031f",
+  "workerVersion": "27b890e6-2a47-4b31-bb15-93ec81f2c584",
+  "versionConfirmedBeforeAndAfter": true,
+  "local": {
+    "check": "passed",
+    "build": "passed",
+    "apiTests": {
+      "passed": 36,
+      "failed": 0
+    },
+    "browserTests": {
+      "passed": 55,
+      "failed": 0
+    },
+    "historyResetBrowserChecks": "Passed on phone and laptop after the final fix. Earlier circles remain visible immediately after reset.",
+    "realWorkerHappyPath": {
+      "checkedAt": "2026-12-21T12:03:24.255Z",
+      "base": "http://localhost:8787",
+      "result": "Imported finished Team hunt scores; assigned leaders from Users; configured a multiplier; added 50 points with a reason; leaders sent 10 points each and received 20; leaders returned 5 points; first team finished at 160 points; reload retained the receipt. Phone and laptop screens fit.",
+      "limitations": [
+        "Chromium only"
+      ]
+    }
+  },
+  "deployed": {
+    "checkedAt": "2026-12-21T12:09:25.812Z",
+    "base": "https://test.madrasmadhve-games.com",
+    "result": "Imported finished Team hunt scores; assigned leaders from Users; configured a multiplier; added 50 points with a reason; leaders sent 10 points each and received 20; leaders returned 5 points; first team finished at 160 points; reload retained the receipt. Phone and laptop screens fit.",
+    "limitations": [
+      "Chromium only"
+    ]
+  },
+  "sharedTestCi": "https://github.com/naseer2426/madrasmadhve-games/actions/runs/50797122788",
+  "sharedTestContainsUnrelatedHistory": true,
+  "cleanup": "Restored the original Team hunt and circle state after verification. Signed out review sessions and deleted only disposable review accounts. Preserved the shared test admin.",
+  "screenshots": [
+    "admin-complete-phone.png",
+    "admin-complete-laptop.png",
+    "configuration-phone.png",
+    "configuration-laptop.png",
+    "points-phone.png",
+    "points-laptop.png",
+    "leader-return-phone.png",
+    "leader-complete-phone.png"
+  ],
+  "limitations": [
+    "Chromium only; no physical phones tested."
+  ]
+}
